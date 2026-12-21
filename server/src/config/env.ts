@@ -29,14 +29,9 @@ const envSchema = z.object({
 
 const parsed = envSchema.safeParse(process.env);
 
-// Throw instead of process.exit(1): exiting inside a serverless function kills it without a useful log,
-// while a thrown error surfaces in Vercel runtime logs and still stops `npm run dev` / `npm start`.
 if (!parsed.success) {
-  const fieldErrors = parsed.error.flatten().fieldErrors;
-  const details = Object.entries(fieldErrors)
-    .map(([key, messages]) => `${key}: ${(messages ?? []).join(', ')}`)
-    .join('; ');
-  throw new Error(`Invalid environment configuration -> ${details}`);
+  console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
+  process.exit(1);
 }
 
 export const env = parsed.data;

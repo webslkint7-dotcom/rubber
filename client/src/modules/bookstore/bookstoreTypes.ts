@@ -13,6 +13,9 @@ export interface BookItem {
   cover_url: string | null;
   description: string;
   badge?: string;
+  edition?: string;
+  table_of_contents?: string;
+  preview_url?: string;
 }
 
 export interface FacetItem {

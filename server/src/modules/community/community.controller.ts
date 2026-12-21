@@ -1,8 +1,17 @@
 import type { NextFunction, Request, Response } from 'express';
 import { communityService } from './community.service.js';
+import { communityRepository } from './community.repository.js';
 import type { CreateInquiryInput, CreateNewsInput } from './community.schema.js';
 
 export const communityController = {
+  async subscribe(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      await communityRepository.subscribe(req.body.email);
+      res.status(200).json({ success: true });
+    } catch (error) {
+      next(error);
+    }
+  },
   async listEvents(_req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const events = await communityService.listEvents();

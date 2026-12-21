@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Heart, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useCart } from '../../app/CartProvider';
@@ -20,6 +21,7 @@ interface BooksApiResponse {
       brands: FacetItem[];
       publishers: FacetItem[];
     };
+    pagination?: { totalPages: number };
   };
 }
 
@@ -57,8 +59,17 @@ export function BookstorePage() {
   const [debouncedQuery, setDebouncedQuery] = useState(urlQuery);
   const [filters, setFilters] = useState<BookFiltersState>(DEFAULT_FILTERS);
   const [books, setBooks] = useState<BookItem[]>([]);
+  const [catalogBooks, setCatalogBooks] = useState<BookItem[]>(FALLBACK_BOOKS);
   const [loading, setLoading] = useState(true);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const filterDialog = useRef<HTMLDialogElement>(null);
+  const reducedMotion = useReducedMotion();
+  useEffect(() => {
+    const dialog = filterDialog.current;
+    if (!dialog) return;
+    if (mobileFiltersOpen && !dialog.open) dialog.showModal();
+    if (!mobileFiltersOpen && dialog.open) dialog.close();
+  }, [mobileFiltersOpen]);
 
   useEffect(() => {
     setSearchDraft(urlQuery);
@@ -79,7 +90,7 @@ export function BookstorePage() {
       setLoading(true);
       try {
         const apiSort = filters.sort === 'featured' ? 'title_asc' : filters.sort;
-        const params = new URLSearchParams({ sort: apiSort });
+        const params = new URLSearchParams({ sort: apiSort, limit: '50' });
         if (debouncedQuery) params.set('q', debouncedQuery);
         if (filters.inStockOnly) params.set('inStock', 'true');
         if (filters.deliveryOnly) params.set('delivery', 'true');
@@ -92,11 +103,20 @@ export function BookstorePage() {
         }
 
         const res = await httpClient.get<BooksApiResponse>(`/bookstore/books?${params.toString()}`);
+        const allItems = [...res.data.items];
+        for (let page = 2; page <= (res.data.pagination?.totalPages ?? 1); page++) {
+          params.set('page', String(page));
+          const next = await httpClient.get<BooksApiResponse>(`/bookstore/books?${params.toString()}`);
+          allItems.push(...next.data.items);
+        }
         if (!cancelled) {
+          if (!debouncedQuery && !filters.inStockOnly && !filters.deliveryOnly && !filters.collectionOnly && !filters.minPrice && !filters.maxPrice && !filters.selectedBrands.length && !filters.selectedPublishers.length) {
+            setCatalogBooks(allItems);
+          }
           const items =
             filters.selectedCategories.length > 0
-              ? res.data.items.filter((b) => filters.selectedCategories.includes(b.category))
-              : res.data.items;
+              ? allItems.filter((b) => filters.selectedCategories.includes(b.category))
+              : allItems;
           setBooks(items);
         }
       } catch {
@@ -157,16 +177,16 @@ export function BookstorePage() {
     };
   }, [debouncedQuery, filters]);
 
-  const categories = useMemo(() => buildFacets(FALLBACK_BOOKS, 'category'), []);
-  const brands = useMemo(() => buildFacets(FALLBACK_BOOKS, 'brand'), []);
-  const publishers = useMemo(() => buildFacets(FALLBACK_BOOKS, 'publisher'), []);
+  const categories = useMemo(() => buildFacets(catalogBooks, 'category'), [catalogBooks]);
+  const brands = useMemo(() => buildFacets(catalogBooks, 'brand'), [catalogBooks]);
+  const publishers = useMemo(() => buildFacets(catalogBooks, 'publisher'), [catalogBooks]);
   const deliveryCount = useMemo(
-    () => FALLBACK_BOOKS.filter((b) => Boolean(b.delivery_available)).length,
-    []
+    () => catalogBooks.filter((b) => Boolean(b.delivery_available)).length,
+    [catalogBooks]
   );
   const collectionCount = useMemo(
-    () => FALLBACK_BOOKS.filter((b) => Boolean(b.collection_available)).length,
-    []
+    () => catalogBooks.filter((b) => Boolean(b.collection_available)).length,
+    [catalogBooks]
   );
 
   const displayedBooks = useMemo(() => {
@@ -233,16 +253,14 @@ export function BookstorePage() {
   );
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-10">
-      <div className="border-b border-industrial-border pb-5 mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section className="bookstore-editorial w-full bg-[#F8FAFC] px-4 py-8 text-slate-900 sm:px-6 lg:px-10">
+      <div className="mb-6 flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 xl:flex-row xl:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-industrial-amber">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Specialized Bookstore (Sri Lankan Rupees)
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-industrial-slate mt-1">
-            {viewMode === 'wishlist'
-              ? 'Saved Wishlist Titles'
-              : 'Technical Books & Reference Publications'}
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {viewMode === 'wishlist' ? 'Saved Wishlist Titles' : 'Technical Books & Reference Publications'}
           </h1>
         </div>
 
@@ -260,11 +278,11 @@ export function BookstorePage() {
 
           <button
             type="button"
-            onClick={() => setMobileFiltersOpen((o) => !o)}
+            onClick={() => setMobileFiltersOpen(true)}
             className="lg:hidden h-9 px-3 inline-flex items-center gap-1.5 text-xs font-semibold rounded-md border border-industrial-border bg-white text-industrial-slate"
           >
             <SlidersHorizontal className="w-3.5 h-3.5 text-industrial-steel" />
-            <span>{mobileFiltersOpen ? 'Hide Filters' : 'Filters'}</span>
+            <span>Filters</span>
           </button>
 
           <select
@@ -301,9 +319,7 @@ export function BookstorePage() {
       {/* 2-Column E-Commerce Layout (280px Left Sidebar + 4-Column Product Grid) */}
       <div className="flex flex-col lg:flex-row gap-6 items-start">
         <div
-          className={`${
-            mobileFiltersOpen ? 'block' : 'hidden'
-          } lg:block w-full lg:w-[280px] shrink-0`}
+          className="sticky top-24 hidden w-[260px] shrink-0 lg:block"
         >
           <FilterSidebar
             filters={filters}
@@ -336,7 +352,7 @@ export function BookstorePage() {
           )}
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
@@ -351,7 +367,7 @@ export function BookstorePage() {
                 : 'No books matched your active search or filter criteria.'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {displayedBooks.map((book) => (
                 <BookCard key={book.id} book={book} />
               ))}
@@ -359,6 +375,15 @@ export function BookstorePage() {
           )}
         </div>
       </div>
+      <dialog ref={filterDialog} onClose={() => setMobileFiltersOpen(false)} aria-label="Catalog filters"
+        className="fixed inset-y-0 left-auto right-0 m-0 h-full max-h-none w-[min(90vw,360px)] max-w-none overflow-y-auto bg-slate-50 p-4 backdrop:bg-slate-900/50">
+        {mobileFiltersOpen && <motion.div initial={reducedMotion ? false : { x: 30, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.2 }}>
+          <div className="mb-3 flex justify-end"><button type="button" onClick={() => setMobileFiltersOpen(false)} aria-label="Close filters" className="rounded-lg border border-slate-200 bg-white p-2"><X className="h-4 w-4" /></button></div>
+          <FilterSidebar filters={filters} categories={categories} brands={brands} publishers={publishers}
+            deliveryCount={deliveryCount} collectionCount={collectionCount} onChange={setFilters} onReset={() => setFilters(DEFAULT_FILTERS)} />
+          <button type="button" onClick={() => setMobileFiltersOpen(false)} className="mt-4 w-full rounded-lg bg-slate-900 p-3 text-sm font-semibold text-white">Show results</button>
+        </motion.div>}
+      </dialog>
     </section>
   );
 }

@@ -2,7 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes headerDrawerEnter {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes headerSearchEnter {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .header-drawer[open] { animation: headerDrawerEnter 220ms ease-out; }
+  .header-search[open] { animation: headerSearchEnter 180ms ease-out; }
+}
+
+.editorial-reader {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.editorial-reader .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.bookstore-editorial {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.bookstore-editorial .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.home-editorial {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-editorial :is(a, button):focus-visible {
+  outline: 2px solid #ea580c;
+  outline-offset: 3px;
+}
+
+.home-editorial .font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
 html,
 body {
   overflow-x: hidden;
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1%, -0.5%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes amberSpotlightPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-amber-pulse {
+  animation: amberSpotlightPulse 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-amber-pulse,
+  .animate-float-slow {
+    animation: none;
+  }
 }

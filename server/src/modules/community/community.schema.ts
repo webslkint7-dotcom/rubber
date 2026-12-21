@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const newsletterSchema = z.object({ email: z.string().trim().email().max(255) });
+
 export const createInquirySchema = z.object({
   inquiryType: z.enum(['technical_support', 'contact', 'help', 'supplier', 'laboratory']),
   directoryEntryId: z.number().int().positive().optional(),

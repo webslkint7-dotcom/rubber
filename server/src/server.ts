@@ -1,8 +1,9 @@
-import app from './app.js';
+import { createApp } from './app.js';
 import { pool, verifyDatabaseConnection } from './config/db.js';
 import { env } from './config/env.js';
 
 async function bootstrap(): Promise<void> {
+  const app = createApp();
 
   try {
     await verifyDatabaseConnection();

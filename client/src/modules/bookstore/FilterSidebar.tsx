@@ -25,9 +25,10 @@ function CollapsibleGroup({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b border-industrial-border py-3.5 last:border-b-0">
+    <div className="border-b border-slate-200 py-3.5 last:border-b-0">
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between text-xs font-bold uppercase tracking-wider text-industrial-slate"
       >
@@ -81,7 +82,7 @@ export function FilterSidebar({
   };
 
   return (
-    <aside className="bg-white border border-industrial-border rounded-lg p-4 h-fit">
+    <aside className="h-fit rounded-xl border border-slate-200 bg-white p-4">
       <div className="flex items-center justify-between pb-3 border-b border-industrial-border">
         <h2 className="text-sm font-bold text-industrial-slate">Filter Catalog</h2>
         <button

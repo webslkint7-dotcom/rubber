@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion';
 import {
   ExternalLink,
   Eye,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { httpClient } from '../../services/httpClient';
+import { StandardCodeBadge } from './StandardCodeBadge';
 
 export type StandardBody = 'BS_ISO' | 'ASTM' | 'MIL' | 'DTD' | 'AMS' | 'FIRE' | 'OTHER';
 
@@ -34,6 +36,21 @@ const BODY_LABELS: Record<StandardBody, string> = {
   FIRE: 'Fire',
   OTHER: 'Other',
 };
+
+function getStandardAccent(std: StandardItem): { icon: string; border: string } {
+  if (std.standard_body === 'FIRE' || /fire|safety/i.test(std.related_category)) {
+    return { icon: 'text-[#b91c3c]', border: 'border-l-[#b91c3c]' };
+  }
+  if (/food|potable water/i.test(std.related_category)) {
+    return { icon: 'text-teal-700', border: 'border-l-teal-700' };
+  }
+  if (std.standard_body === 'BS_ISO') return { icon: 'text-amber-600', border: 'border-l-amber-600' };
+  if (std.standard_body === 'ASTM') return { icon: 'text-sky-700', border: 'border-l-sky-700' };
+  if (['MIL', 'DTD', 'AMS'].includes(std.standard_body)) {
+    return { icon: 'text-indigo-600', border: 'border-l-indigo-600' };
+  }
+  return { icon: 'text-industrial-steel', border: 'border-l-slate-300' };
+}
 
 const CATEGORY_IMAGES: Record<string, string> = {
   'Tensile Testing': '/assets/images/Tensile_machine_testing_rubber_s…_e5d71774.webp',
@@ -232,6 +249,7 @@ export function StandardsPage() {
 
   const [query, setQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const reducedMotion = useReducedMotion();
   const [standards, setStandards] = useState<StandardItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedStandard, setSelectedStandard] = useState<StandardItem | null>(null);
@@ -293,6 +311,7 @@ export function StandardsPage() {
   }, []);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="w-full space-y-8 pb-12">
       {/* Top Visual Banner */}
       <section className="relative bg-industrial-slate text-white border-b border-slate-800 overflow-hidden">
@@ -306,7 +325,7 @@ export function StandardsPage() {
           className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-slate-950/70"
         />
 
-        <div className="relative w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="relative w-full px-4 sm:px-6 lg:px-10 py-4 sm:py-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="max-w-3xl space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/30">
               <ShieldCheck className="w-3.5 h-3.5" />
@@ -369,7 +388,7 @@ export function StandardsPage() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search code, title, or scope (e.g. ISO 37)..."
+                placeholder="Search code or keyword (e.g. ISO 37)..."
                 className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-industrial-border rounded-md focus:outline-none focus:ring-2 focus:ring-industrial-steel"
               />
             </div>
@@ -379,25 +398,29 @@ export function StandardsPage() {
                 type="button"
                 onClick={() => setViewMode('grid')}
                 aria-label="Card grid view"
-                className={`p-1.5 rounded ${
+                aria-pressed={viewMode === 'grid'}
+                className={`relative p-1.5 rounded ${
                   viewMode === 'grid'
-                    ? 'bg-industrial-slate text-white'
+                    ? 'text-white'
                     : 'text-slate-500 hover:text-industrial-slate'
                 }`}
               >
-                <LayoutGrid className="w-4 h-4" />
+                {viewMode === 'grid' && <motion.span layoutId="standards-view-indicator" transition={{ type: 'spring', stiffness: 420, damping: 32 }} className="absolute inset-0 rounded bg-industrial-slate" />}
+                <LayoutGrid className="relative h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                aria-label="Table view"
-                className={`p-1.5 rounded ${
+                aria-label="List view"
+                aria-pressed={viewMode === 'table'}
+                className={`relative p-1.5 rounded ${
                   viewMode === 'table'
-                    ? 'bg-industrial-slate text-white'
+                    ? 'text-white'
                     : 'text-slate-500 hover:text-industrial-slate'
                 }`}
               >
-                <List className="w-4 h-4" />
+                {viewMode === 'table' && <motion.span layoutId="standards-view-indicator" transition={{ type: 'spring', stiffness: 420, damping: 32 }} className="absolute inset-0 rounded bg-industrial-slate" />}
+                <List className="relative h-4 w-4" />
               </button>
             </div>
           </div>
@@ -417,141 +440,92 @@ export function StandardsPage() {
           <div className="bg-white border border-industrial-border rounded-lg p-8 text-center text-sm text-slate-600">
             No standards matched your search criteria.
           </div>
-        ) : viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {standards.map((std) => {
-              const imgSrc = resolveStandardImage(std);
-              return (
-                <article
+        ) : (
+          <motion.div
+            layout
+            className={viewMode === 'grid'
+              ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5'
+              : 'flex flex-col gap-2'}
+          >
+            <AnimatePresence initial={false} mode="popLayout">
+              {standards.map((std) => (
+                <motion.article
                   key={std.id}
-                  className="group bg-white border border-industrial-border rounded-lg overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md hover:border-industrial-amber transition-all"
+                  layout
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ layout: { type: 'spring', stiffness: 360, damping: 36 }, opacity: { duration: 0.18 } }}
+                  className={viewMode === 'grid'
+                    ? 'group bg-white border border-industrial-border rounded-lg overflow-hidden flex flex-col shadow-xs hover:shadow-md hover:border-industrial-amber'
+                    : `group relative flex flex-col gap-3 overflow-hidden rounded-lg border border-l-2 border-industrial-border bg-white px-4 py-3 shadow-xs md:flex-row md:items-center ${getStandardAccent(std).border}`}
                 >
-                  <div>
-                    <div className="relative aspect-[16/10] bg-industrial-surface border-b border-industrial-border overflow-hidden">
-                      <img
-                        src={imgSrc}
-                        alt={`${std.code} ${std.related_category}`}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
-                      />
-                      <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-slate-950/85 text-amber-400 backdrop-blur-xs">
-                        <ShieldCheck className="w-3 h-3" />
-                        {BODY_LABELS[std.standard_body] ?? std.standard_body}
-                      </span>
-                      <span className="absolute top-2.5 right-2.5 max-w-[55%] truncate px-2 py-0.5 text-[10px] font-semibold rounded bg-white/95 text-industrial-slate shadow-xs">
-                        {std.related_category}
-                      </span>
-                    </div>
-
-                    <div className="p-4">
-                      <p className="text-sm font-extrabold text-industrial-steel tabular-nums">
-                        {std.code}
-                      </p>
-                      <h2 className="mt-1 text-sm font-bold text-industrial-slate leading-snug line-clamp-2">
-                        {std.title}
-                      </h2>
-                      <p className="mt-1.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                        {std.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="px-4 pb-4 pt-3 border-t border-industrial-border flex items-center justify-between gap-2">
-                    {std.official_url ? (
-                      <a
-                        href={std.official_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-industrial-steel hover:underline"
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {viewMode === 'grid' && (
+                      <motion.div
+                        key="image"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.18 }}
+                        className="relative h-40 overflow-hidden border-b border-industrial-border bg-industrial-surface"
                       >
-                        <span>Official Source</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    ) : (
-                      <span className="text-[11px] text-slate-400">Reference Index</span>
+                        <img
+                          src={resolveStandardImage(std)}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none"
+                        />
+                      </motion.div>
                     )}
-
+                  </AnimatePresence>
+                  <motion.div
+                    layout="position"
+                    className={viewMode === 'grid'
+                      ? 'flex flex-1 flex-col items-start gap-1.5 p-4'
+                      : 'flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2'}
+                  >
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-industrial-slate">
+                      <ShieldCheck className={`h-3 w-3 ${getStandardAccent(std).icon}`} />
+                      {BODY_LABELS[std.standard_body] ?? std.standard_body}
+                    </span>
+                    <StandardCodeBadge code={std.code} />
+                    <h2 className={viewMode === 'grid'
+                      ? 'text-sm font-bold leading-snug text-industrial-slate line-clamp-2'
+                      : 'min-w-0 flex-1 text-sm font-semibold leading-snug text-industrial-slate'}>
+                      {std.title}
+                    </h2>
+                    <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-industrial-amber">
+                      {std.related_category}
+                    </span>
+                    {viewMode === 'grid' && (
+                      <p className="text-xs leading-relaxed text-slate-600 line-clamp-2">{std.description}</p>
+                    )}
+                  </motion.div>
+                  <motion.div
+                    layout="position"
+                    className={viewMode === 'grid'
+                      ? 'flex items-center justify-between gap-2 border-t border-industrial-border px-4 py-3'
+                      : 'flex shrink-0 items-center justify-end gap-2'}
+                  >
+                    {viewMode === 'grid' && (std.official_url ? (
+                      <a href={std.official_url} target="_blank" rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-industrial-steel hover:underline">
+                        Official Source <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : <span className="text-[11px] text-slate-400">Reference Index</span>)}
                     <button
                       type="button"
                       onClick={() => setSelectedStandard(std)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-industrial-slate text-white rounded hover:bg-industrial-amber transition-colors"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded bg-industrial-slate px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-industrial-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>Quick View</span>
+                      <Eye className="h-3.5 w-3.5" /> Quick View
                     </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="bg-white border border-industrial-border rounded-lg overflow-hidden shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-industrial-border text-left">
-                <thead className="bg-industrial-slate text-white text-[11px] uppercase tracking-wider">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Standard Code</th>
-                    <th className="px-4 py-3 font-semibold">Title &amp; Scope Summary</th>
-                    <th className="px-4 py-3 font-semibold">Category</th>
-                    <th className="px-4 py-3 font-semibold text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-industrial-border text-xs">
-                  {standards.map((std) => (
-                    <tr key={std.id} className="hover:bg-industrial-surface transition-colors">
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-industrial-slate border border-slate-200">
-                            <ShieldCheck className="w-3 h-3 text-industrial-steel" />
-                            {BODY_LABELS[std.standard_body] ?? std.standard_body}
-                          </span>
-                          <span className="font-bold text-industrial-slate tabular-nums">
-                            {std.code}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <p className="font-semibold text-industrial-slate">{std.title}</p>
-                        <p className="text-slate-600 mt-1 leading-relaxed line-clamp-2">
-                          {std.description}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="px-2 py-0.5 text-[11px] font-medium rounded bg-amber-50 text-industrial-amber border border-amber-200">
-                          {std.related_category}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-right">
-                        <div className="inline-flex items-center gap-2">
-                          {std.official_url ? (
-                            <a
-                              href={std.official_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-industrial-steel hover:underline"
-                            >
-                              <span>Source</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          ) : (
-                            <span className="text-[10px] text-slate-400">No official link</span>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setSelectedStandard(std)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold border border-industrial-border rounded hover:bg-slate-100 text-industrial-slate"
-                          >
-                            <Eye className="w-3.5 h-3.5 text-industrial-steel" />
-                            <span>Quick View</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                  </motion.div>
+                </motion.article>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
       </section>
 
@@ -643,5 +617,6 @@ export function StandardsPage() {
         </div>
       )}
     </div>
+    </MotionConfig>
   );
 }

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Rubber Matters / RubberNeu Backend API (Express + TypeScript + MySQL)",
+  "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",

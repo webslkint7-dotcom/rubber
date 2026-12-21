@@ -16,8 +16,6 @@ export function createApp() {
   const app = express();
 
   app.disable('x-powered-by');
-  // Behind Vercel's edge proxy, req.ip must come from X-Forwarded-For so rate limiting keys on the real client.
-  if (process.env.VERCEL) app.set('trust proxy', 1);
   app.use(helmetMiddleware);
   app.use(corsMiddleware);
   app.use(express.json({ limit: '2mb' }));
@@ -46,8 +44,3 @@ export function createApp() {
 
   return app;
 }
-
-// Vercel's Express preset uses this file as the function entry and requires a default-exported app.
-const app = createApp();
-
-export default app;

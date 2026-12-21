@@ -15,6 +15,12 @@ export interface EventNewsRow extends RowDataPacket {
 }
 
 export const communityRepository = {
+  async subscribe(email: string): Promise<void> {
+    await pool.execute(
+      'INSERT INTO newsletter_subscriptions (email) VALUES (?) ON DUPLICATE KEY UPDATE email = VALUES(email)',
+      [email.toLowerCase()]
+    );
+  },
   async listByType(type: 'event' | 'news'): Promise<EventNewsRow[]> {
     const [rows] = await pool.execute<EventNewsRow[]>(
       `SELECT id, type, title, summary, content, event_date, location_or_source, external_url, image_url

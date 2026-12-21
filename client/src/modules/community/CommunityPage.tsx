@@ -1,7 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import {
   Building2,
-  Calendar,
+  CalendarPlus,
+  Check,
+  ChevronDown,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -14,7 +17,7 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthProvider';
 import { httpClient } from '../../services/httpClient';
 import { FALLBACK_EVENTS, FALLBACK_NEWS, type EventNewsItem } from './communityTypes';
@@ -81,6 +84,101 @@ const SUPPORT_SPECIALTIES = [
   },
 ];
 
+const TOPIC_FIELDS: Record<string, string[]> = {
+  'Scorch Safety (ts2) Drop': ['Observed ts2 change', 'Test method and conditions', 'Recent material or process changes'],
+  'Compression Set Failure': ['Observed compression set', 'Test standard and conditions', 'Expected result'],
+  'Ozone Cracking / Bloom': ['Observed surface condition', 'Exposure or test conditions', 'When the issue appeared'],
+  'Rubber-to-Metal Peel Defect': ['Observed failure location', 'Test method and result', 'Materials and surface preparation notes'],
+  'FDA / REACH Formulation Check': ['Intended market and application', 'Applicable requirement', 'Available documentation'],
+};
+
+const CONTACT_PLACEHOLDERS: Record<string, string> = {
+  'Book Store Bulk Order (LKR)': 'Include book titles or ISBNs, quantities, and delivery or collection details.',
+  'Directory Listing Request': 'Include your organization, listing category, location, and relevant capabilities or accreditation.',
+  'Editorial / Article Submission': 'Include the article or event title, a short summary, and proposed publication details.',
+  'Partnership Inquiry': 'Describe your organization and the partnership you have in mind.',
+};
+
+const CONTACT_MESSAGE_LABELS: Record<string, string> = {
+  'Book Store Bulk Order (LKR)': 'Order Details',
+  'Directory Listing Request': 'Listing Details',
+  'Editorial / Article Submission': 'Submission Details',
+  'Partnership Inquiry': 'Partnership Details',
+};
+
+const CASE_CHECKLIST = [
+  { label: 'Base polymer (NR, EPDM, NBR, HNBR, FKM, CR, Silicone)', match: /\b(?:nr|epdm|nbr|hnbr|fkm|cr|silicone|sbr)\b/i },
+  { label: 'Target hardness (Shore A / IRHD) and tensile requirements', match: /\b(?:shore\s*[a-d]|irhd|hardness|tensile)\b/i },
+  { label: 'Cure system (Sulfur / Accelerator vs Peroxide / Coagent)', match: /\b(?:sulfur|sulphur|accelerator|peroxide|coagent|cure system)\b/i },
+  { label: 'MDR parameters (ML, MH, ts2, t90) or defect observations', match: /\b(?:mdr|ml|mh|ts2|t90|defect)\b/i },
+  { label: 'Service environment (temperature, hydraulic oil, ozone, steam)', match: /\b(?:temperature|oil|ozone|steam|heat|fluid)\b/i },
+];
+
+function createTopicTemplate(topic: string) {
+  const fields = TOPIC_FIELDS[topic] ?? ['Observed issue', 'Relevant test results', 'Expected outcome'];
+  return ['Material / grade', ...fields, 'Additional notes'].map((field) => `${field}: `).join('\n');
+}
+
+function EventDateBadge({ date }: { date: string }) {
+  const dateOnly = date.slice(0, 10);
+  const parsed = new Date(`${dateOnly}T12:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOnly) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== dateOnly) return null;
+  const month = new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(parsed).toUpperCase();
+  return (
+    <time dateTime={dateOnly} className="absolute left-3 top-3 flex min-w-[3.5rem] flex-col items-center rounded-lg border border-white/[0.15] bg-slate-900/80 px-2.5 py-1.5 text-center shadow-lg backdrop-blur-md">
+      <span className="text-[10px] font-bold tracking-wider text-amber-400">{month}</span>
+      <span className="text-2xl font-extrabold leading-tight tabular-nums text-white">{parsed.getUTCDate()}</span>
+      <span className="text-[10px] font-semibold tabular-nums text-slate-300">{parsed.getUTCFullYear()}</span>
+    </time>
+  );
+}
+
+function localDateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function formatNewsDate(date: string) {
+  const parsed = new Date(`${date.slice(0, 10)}T12:00:00Z`);
+  return Number.isNaN(parsed.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
+  }).format(parsed);
+}
+
+function daysUntilEvent(date: string, today: string) {
+  const start = Date.parse(`${today}T00:00:00Z`);
+  const end = Date.parse(`${date.slice(0, 10)}T00:00:00Z`);
+  return Math.round((end - start) / 86_400_000);
+}
+
+function saveEventToCalendar(item: EventNewsItem) {
+  const date = item.event_date.slice(0, 10).replace(/-/g, '');
+  if (!/^\d{8}$/.test(date)) return;
+  const escape = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r/g, '');
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const content = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RubberNeu//Events//EN', 'BEGIN:VEVENT',
+    `UID:rubberneu-event-${item.id}@rubberneu`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${date}`,
+    `SUMMARY:${escape(item.title)}`, `LOCATION:${escape(item.location_or_source)}`,
+    `DESCRIPTION:${escape(item.summary)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `rubber-event-${item.id}.ics`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function TemplateHighlight({ revision, reducedMotion }: { revision: number; reducedMotion: boolean | null }) {
+  if (!revision || reducedMotion) return null;
+  return <motion.span
+    key={revision}
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 rounded-lg border border-amber-400"
+    initial={{ opacity: 0.8, boxShadow: '0 0 0 0 rgba(251,191,36,0.35)' }}
+    animate={{ opacity: 0, boxShadow: '0 0 0 5px rgba(251,191,36,0)' }}
+    transition={{ duration: 0.8, ease: 'easeOut' }}
+  />;
+}
+
 const HELP_FAQS = [
   {
     q: 'How are Book Store prices and checkout totals verified?',
@@ -100,33 +198,91 @@ const HELP_FAQS = [
   },
 ];
 
+const FAQ_CATEGORIES = ['All', 'Book Store', 'Directory', 'Security'] as const;
+const FAQ_CATEGORY_BY_INDEX = ['Book Store', 'Book Store', 'Directory', 'Security'];
+
 function InquiryForm({
   inquiryType,
   heading,
   description,
   presetSubject,
+  presetRevision = 0,
   quickTopics,
+  onMessageChange,
+  onTopicChange,
 }: {
   inquiryType: 'technical_support' | 'contact' | 'help';
   heading: string;
   description: string;
   presetSubject?: string;
+  presetRevision?: number;
   quickTopics?: string[];
+  onMessageChange?: (message: string) => void;
+  onTopicChange?: (topic: string) => void;
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [organization, setOrganization] = useState('');
   const [subject, setSubject] = useState(presetSubject ?? '');
   const [message, setMessage] = useState('');
+  const [activeTopic, setActiveTopic] = useState('');
+  const [templateRevision, setTemplateRevision] = useState(0);
+  const [templateNotice, setTemplateNotice] = useState(false);
+  const lastTemplate = useRef('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const subjectRef = useRef<HTMLInputElement>(null);
+  const reducedMotion = useReducedMotion();
+  const fieldAnimation = useAnimationControls();
+
+  useEffect(() => {
+    onMessageChange?.(message);
+  }, [message, onMessageChange]);
+
+  useEffect(() => {
+    if (templateRevision && !reducedMotion) {
+      void fieldAnimation.start({ opacity: [0.55, 1], transition: { duration: 0.3, ease: 'easeOut' } });
+    }
+  }, [templateRevision, reducedMotion, fieldAnimation]);
 
   useEffect(() => {
     if (presetSubject) {
       setSubject(presetSubject);
+      setActiveTopic(inquiryType === 'contact' ? presetSubject : '');
+      setTemplateNotice(false);
     }
-  }, [presetSubject]);
+  }, [presetSubject, presetRevision, inquiryType]);
+
+  useEffect(() => {
+    if (!templateNotice) return;
+    const timer = setTimeout(() => setTemplateNotice(false), 2800);
+    return () => clearTimeout(timer);
+  }, [templateNotice, templateRevision]);
+
+  function loadTopic(topic: string) {
+    if (inquiryType === 'contact') {
+      setActiveTopic(topic);
+      setSubject(topic);
+      onTopicChange?.(topic);
+      return;
+    }
+    const template = createTopicTemplate(topic);
+    const existingNotes = message && message !== lastTemplate.current ? message : '';
+    const loaded = existingNotes ? `${template}\n\nPrevious notes:\n${existingNotes}` : template;
+    setActiveTopic(topic);
+    setSubject(topic);
+    setMessage(loaded);
+    lastTemplate.current = loaded;
+    setTemplateRevision((revision) => revision + 1);
+    setTemplateNotice(true);
+  }
+
+  useEffect(() => {
+    if (!presetRevision || !subjectRef.current) return;
+    subjectRef.current.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'center' });
+    subjectRef.current.focus({ preventScroll: true });
+  }, [presetRevision, reducedMotion]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -147,6 +303,9 @@ function InquiryForm({
       setOrganization('');
       setSubject('');
       setMessage('');
+      setActiveTopic('');
+      setTemplateNotice(false);
+      lastTemplate.current = '';
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to submit form');
     } finally {
@@ -162,6 +321,10 @@ function InquiryForm({
           <p className="mt-1 text-xs text-slate-600">{description}</p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-center shrink-0">
+          {inquiryType === 'technical_support' && <span aria-hidden="true" className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
+          </span>}
           <Clock className="w-3.5 h-3.5" />
           <span>24h Engineering Response</span>
         </span>
@@ -169,23 +332,34 @@ function InquiryForm({
 
       {quickTopics && quickTopics.length > 0 && !submitted && (
         <div className="mt-4">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-            Quick Topic Presets
-          </span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Topic Presets</span>
+            <AnimatePresence>
+              {templateNotice && <motion.span
+                key={templateRevision}
+                role="status"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                transition={{ duration: reducedMotion ? 0 : 0.2 }}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700"
+              ><Check className="h-3.5 w-3.5" /> Template loaded</motion.span>}
+            </AnimatePresence>
+          </div>
+          <div className={inquiryType === 'contact' ? 'flex flex-nowrap gap-1.5 overflow-x-auto pb-1' : 'flex flex-wrap gap-1.5'}>
             {quickTopics.map((topic) => (
-              <button
+              <motion.button
                 key={topic}
                 type="button"
-                onClick={() => setSubject(topic)}
-                className={`px-2.5 py-1 text-[11px] font-semibold rounded-full border transition-colors ${
-                  subject === topic
-                    ? 'bg-industrial-amber text-white border-industrial-amber'
-                    : 'bg-industrial-surface text-slate-700 border-industrial-border hover:border-industrial-steel'
-                }`}
+                aria-pressed={activeTopic === topic}
+                whileTap={reducedMotion ? undefined : { scale: 0.96 }}
+                animate={activeTopic === topic
+                  ? { backgroundColor: '#0f172a', color: '#fbbf24', borderColor: '#d97706' }
+                  : { backgroundColor: '#f8fafc', color: '#334155', borderColor: '#cbd5e1' }}
+                transition={{ duration: reducedMotion ? 0 : 0.18 }}
+                onClick={() => loadTopic(topic)}
+                className={`shrink-0 whitespace-nowrap rounded-full border py-1 text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${inquiryType === 'contact' ? 'px-2' : 'px-2.5'}`}
               >
                 {topic}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
@@ -256,9 +430,12 @@ function InquiryForm({
                 className="mt-1.5 w-full h-10 px-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
               />
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">Subject</label>
-              <input
+            <div className="relative scroll-mt-32">
+              <label htmlFor={`${inquiryType}-subject`} className="block text-xs font-semibold text-slate-700">Subject</label>
+              <motion.input
+                id={`${inquiryType}-subject`}
+                ref={subjectRef}
+                animate={fieldAnimation}
                 type="text"
                 required
                 minLength={3}
@@ -267,31 +444,54 @@ function InquiryForm({
                 onChange={(e) => setSubject(e.target.value)}
                 className="mt-1.5 w-full h-10 px-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
               />
+              {presetRevision > 0 && !reducedMotion && (
+                <motion.span
+                  key={presetRevision}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-10 rounded-lg border border-amber-400"
+                  initial={{ opacity: 1, boxShadow: '0 0 0 0 rgba(251,191,36,0.45)' }}
+                  animate={{ opacity: [1, 1, 0], boxShadow: ['0 0 0 0 rgba(251,191,36,0.45)', '0 0 0 5px rgba(251,191,36,0.2)', '0 0 0 8px rgba(251,191,36,0)'] }}
+                  transition={{ duration: 1.2, ease: 'easeOut' }}
+                />
+              )}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10">
+                <TemplateHighlight key={templateRevision} revision={templateRevision} reducedMotion={reducedMotion} />
+              </div>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              Technical Details / Message
+            <label htmlFor={`${inquiryType}-details`} className="block text-xs font-semibold text-slate-700">
+              {inquiryType === 'help' ? 'How can we help?' : inquiryType === 'contact' ? CONTACT_MESSAGE_LABELS[activeTopic] ?? 'Message' : 'Technical Details / Message'}
             </label>
-            <textarea
+            <div className="relative mt-1.5">
+            <motion.textarea
+              id={`${inquiryType}-details`}
+              animate={fieldAnimation}
               rows={5}
               required
               minLength={10}
-              placeholder="Include polymer grade (e.g. NR, EPDM, NBR, FKM), hardness (Shore A), cure system, operating temperature, or test standard..."
+              placeholder={inquiryType === 'help'
+                ? 'Describe your account access issue, LKR order tracking question, or directory listing request.'
+                : inquiryType === 'contact'
+                ? CONTACT_PLACEHOLDERS[activeTopic] ?? (activeTopic.startsWith('Book availability:') ? 'Request a notification when this book is available. Include any edition or quantity details.' : 'Describe your request and include any relevant details.')
+                : 'Include polymer grade (e.g. NR, EPDM, NBR, FKM), hardness (Shore A), cure system, operating temperature, or test standard...'}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="mt-1.5 w-full p-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
+              className="block w-full p-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
             />
+            <TemplateHighlight key={templateRevision} revision={templateRevision} reducedMotion={reducedMotion} />
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold bg-industrial-amber text-white rounded-lg hover:bg-amber-700 disabled:opacity-60 transition-colors shadow-xs"
+            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-lg bg-industrial-amber px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-700 disabled:opacity-60"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span>{submitting ? 'Submitting...' : 'Submit Request'}</span>
+            {inquiryType === 'technical_support' && <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full motion-reduce:hidden" />}
+            <Send className="relative h-3.5 w-3.5" />
+            <span className="relative">{submitting ? 'Submitting...' : 'Submit Request'}</span>
           </button>
         </form>
       )}
@@ -301,9 +501,28 @@ function InquiryForm({
 
 export function CommunityPage({ title, mode }: CommunityPageProps) {
   const { user } = useAuth();
+  const [params] = useSearchParams();
   const [items, setItems] = useState<EventNewsItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(undefined);
+  const [selectedPreset, setSelectedPreset] = useState<string | undefined>(() =>
+    mode === 'contact' && params.get('book') ? 'Book availability: ' + params.get('book') : undefined);
+  const [presetRevision, setPresetRevision] = useState(0);
+  const [caseDetails, setCaseDetails] = useState('');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [faqCategory, setFaqCategory] = useState<(typeof FAQ_CATEGORIES)[number]>('All');
+  const [today, setToday] = useState(() => localDateKey(new Date()));
+  const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (mode !== 'conferences') return;
+    const timer = setInterval(() => setToday(localDateKey(new Date())), 60_000);
+    return () => clearInterval(timer);
+  }, [mode]);
+
+  const nextEvent = mode === 'conferences'
+    ? items.filter((item) => Number.isFinite(daysUntilEvent(item.event_date, today)) && daysUntilEvent(item.event_date, today) >= 0)
+      .sort((a, b) => a.event_date.localeCompare(b.event_date))[0]
+    : undefined;
 
   const hero = MODE_HERO_META[mode];
 
@@ -346,7 +565,7 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
           className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-slate-950/65"
         />
 
-        <div className="relative w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-14">
+        <div className={`relative w-full px-4 sm:px-6 lg:px-10 ${mode === 'contact' ? 'py-3 sm:py-5' : mode === 'conferences' ? 'py-4 sm:py-6' : 'py-10 sm:py-14'}`}>
           <div className="max-w-3xl space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/30">
               <LifeBuoy className="w-3.5 h-3.5" />
@@ -356,6 +575,10 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
               {title}
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{hero.subtitle}</p>
+            {nextEvent && <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-slate-900/75 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-md">
+              <Clock aria-hidden="true" className="h-3.5 w-3.5" />
+              {daysUntilEvent(nextEvent.event_date, today) === 0 ? 'Next event today' : `${daysUntilEvent(nextEvent.event_date, today)} ${daysUntilEvent(nextEvent.event_date, today) === 1 ? 'day' : 'days'} until next event`}
+            </span>}
           </div>
         </div>
       </section>
@@ -374,32 +597,39 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
               </div>
             ) : mode === 'conferences' ? (
               (() => {
-                const todayStr = new Date().toISOString().slice(0, 10);
-                const upcoming = items.filter((ev) => ev.event_date >= todayStr);
-                const past = items.filter((ev) => ev.event_date < todayStr);
+                const upcoming = items.filter((ev) => ev.event_date.slice(0, 10) >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
+                const past = items.filter((ev) => ev.event_date.slice(0, 10) < today);
 
                 const renderEventGrid = (list: EventNewsItem[]) => (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {list.map((item) => (
-                      <article
+                    {list.map((item, index) => (
+                      <motion.article
                         key={item.id}
-                        className="bg-white border border-industrial-border rounded-lg overflow-hidden shadow-xs hover:shadow-md hover:border-industrial-amber transition-all flex flex-col justify-between"
+                        initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{ duration: 0.35, delay: reducedMotion ? 0 : (index % 3) * 0.08 }}
+                        className="group flex flex-col justify-between overflow-hidden rounded-lg border border-industrial-border bg-white shadow-xs transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-md motion-reduce:transform-none"
                       >
-                        {item.image_url && (
-                          <img
+                        <div className="relative h-44 overflow-hidden border-b border-industrial-border bg-gradient-to-br from-slate-700 to-slate-900">
+                          {item.image_url && <img
                             src={item.image_url}
-                            alt={item.title}
+                            alt=""
                             loading="lazy"
-                            className="w-full h-44 object-cover border-b border-industrial-border"
-                          />
-                        )}
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none"
+                          />}
+                          <EventDateBadge date={item.event_date} />
+                          {item.id === nextEvent?.id && <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-slate-900/80 px-2.5 py-1 text-[10px] font-bold tracking-wider text-amber-300 shadow-sm backdrop-blur-md">
+                            <span aria-hidden="true" className="relative flex h-2 w-2">
+                              <span className="absolute h-full w-full rounded-full bg-amber-400 opacity-70 animate-ping motion-reduce:animate-none" />
+                              <span className="relative h-2 w-2 rounded-full bg-amber-400" />
+                            </span>
+                            UP NEXT
+                          </span>}
+                        </div>
                         <div className="p-5 flex-1 flex flex-col justify-between">
                           <div>
                             <div className="flex items-center justify-between gap-2 text-xs">
-                              <span className="inline-flex items-center gap-1.5 font-bold text-industrial-amber tabular-nums">
-                                <Calendar className="w-3.5 h-3.5" />
-                                {item.event_date}
-                              </span>
                               <span className="inline-flex items-center gap-1 text-slate-500 truncate">
                                 <MapPin className="w-3.5 h-3.5 shrink-0" />
                                 {item.location_or_source}
@@ -412,22 +642,31 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                               {item.summary}
                             </p>
                           </div>
-                          {item.external_url && (
-                            <div className="mt-4 pt-3 border-t border-industrial-border">
+                            <div className="mt-4 flex items-center gap-2 border-t border-industrial-border pt-3">
+                              {item.external_url && (
                               <a
                                 href={item.external_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-industrial-steel hover:underline"
+                                className="group/event-link relative inline-flex items-center gap-1.5 overflow-hidden rounded-md bg-industrial-slate px-3 py-2 text-xs font-semibold text-white"
                               >
-                                <span>Event Details &amp; Registration</span>
-                                <ExternalLink className="w-3.5 h-3.5" />
+                                <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover/event-link:translate-x-full motion-reduce:hidden" />
+                                <span className="relative">Event Details &amp; Registration</span>
+                                <ExternalLink className="relative h-3.5 w-3.5" />
                               </a>
+                              )}
+                              <button type="button" onClick={() => saveEventToCalendar(item)} title="Save to Calendar" aria-label={`Save ${item.title} to calendar`} className="inline-flex items-center justify-center rounded-md border border-industrial-border p-2 text-industrial-steel transition-colors hover:border-amber-400 hover:text-amber-700 focus-visible:ring-2 focus-visible:ring-amber-500">
+                                <CalendarPlus className="h-4 w-4" />
+                              </button>
                             </div>
-                          )}
                         </div>
-                      </article>
+                      </motion.article>
                     ))}
+                    {list.length === 5 && <Link to="/contact" className="group flex min-h-44 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50/40 p-6 text-center transition hover:border-amber-500 hover:bg-amber-50 hover:shadow-md focus-visible:ring-2 focus-visible:ring-amber-500">
+                      <CalendarPlus className="h-6 w-6 text-amber-600" />
+                      <span className="text-sm font-bold text-industrial-slate">Submit a Rubber Conference / Workshop</span>
+                      <span className="text-xs text-amber-700">Contact the directory team →</span>
+                    </Link>}
                   </div>
                 );
 
@@ -467,35 +706,36 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                     </Link>
                   </div>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {items.map((item) => (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+                  {items.map((item, index) => (
+                    <motion.div key={item.id} layout initial={reducedMotion ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} whileHover="hover" variants={{ hover: { y: reducedMotion ? 0 : -4, transition: { duration: 0.2, delay: 0 } } }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.3, delay: reducedMotion ? 0 : index * 0.05 }} className={index === 0 ? 'md:col-span-2 xl:col-span-4' : ''}>
                     <Link
-                      key={item.id}
                       to={`/news/${item.id}`}
-                      className="group bg-white border border-industrial-border rounded-lg overflow-hidden shadow-xs hover:shadow-md hover:border-industrial-steel transition-all flex flex-col justify-between"
+                      className={`group flex h-full flex-col justify-between overflow-hidden rounded-lg border border-industrial-border bg-white shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-amber-500/40 hover:shadow-md focus-visible:border-amber-500/40 ${index === 0 ? 'md:grid md:grid-cols-2' : ''}`}
                     >
-                      {item.image_url && (
+                      {(item.image_url || index === 0) && (
                         <img
-                          src={item.image_url}
+                          src={item.image_url || hero.image}
                           alt={item.title}
                           loading="lazy"
-                          className="w-full h-44 object-cover border-b border-industrial-border group-hover:scale-[1.02] transition-transform duration-200"
+                          className={`w-full object-cover border-industrial-border transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none ${index === 0 ? 'h-48 md:h-full md:min-h-56' : 'h-44 border-b'}`}
                         />
                       )}
                       <div className="p-5 flex-1 flex flex-col justify-between">
                         <div>
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="inline-flex items-center gap-1.5 font-bold text-industrial-steel tabular-nums">
-                              <Newspaper className="w-3.5 h-3.5" />
-                              {item.event_date}
-                            </span>
-                            <span className="inline-flex items-center gap-1 text-slate-500 truncate">
-                              <MapPin className="w-3.5 h-3.5 shrink-0" />
+                            {index === 0 && <span className="mb-3 inline-flex rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-bold tracking-wider text-amber-700">LATEST BRIEFING</span>}
+                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                              <time dateTime={item.event_date.slice(0, 10)} className="shrink-0 font-semibold text-industrial-steel tabular-nums">
+                                {formatNewsDate(item.event_date)}
+                              </time>
+                              <span aria-hidden="true" className="text-slate-400">•</span>
+                              <span className="inline-flex min-w-0 items-center gap-1.5 text-slate-500">
+                                <Newspaper className="h-3.5 w-3.5 shrink-0" />
                               {item.location_or_source}
                             </span>
                           </div>
 
-                          <h2 className="mt-2.5 text-base font-bold text-industrial-slate group-hover:text-industrial-steel transition-colors">
+                          <h2 className={`mt-2.5 font-bold text-industrial-slate transition-colors group-hover:text-industrial-steel ${index === 0 ? 'text-xl lg:text-2xl' : 'text-base'}`}>
                             {item.title}
                           </h2>
                           <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
@@ -505,11 +745,12 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
 
                         <div className="mt-4 pt-3 border-t border-industrial-border">
                           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-industrial-amber">
-                            Read Full Article →
+                            Read Full Article <motion.span aria-hidden="true" variants={{ hover: { x: reducedMotion ? 0 : 4, transition: { duration: 0.2, delay: 0 } } }} className="inline-block">→</motion.span>
                           </span>
                         </div>
                       </div>
                     </Link>
+                    </motion.div>
                   ))}
                 </div>
               </div>
@@ -522,11 +763,17 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
             {/* Visual Engineering Triage Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {SUPPORT_SPECIALTIES.map((spec) => (
-                <button
+                <motion.button
                   key={spec.title}
                   type="button"
-                  onClick={() => setSelectedPreset(spec.presetSubject)}
-                  className="group text-left bg-white border border-industrial-border rounded-xl overflow-hidden shadow-xs hover:shadow-md hover:border-industrial-amber transition-all flex flex-col"
+                  aria-pressed={selectedPreset === spec.presetSubject}
+                  onClick={() => { setSelectedPreset(spec.presetSubject); setPresetRevision((revision) => revision + 1); }}
+                  animate={selectedPreset === spec.presetSubject
+                    ? { borderColor: '#f59e0b', opacity: 1, boxShadow: '0 0 0 3px rgba(251,191,36,0.22), 0 6px 20px rgba(245,158,11,0.15)' }
+                    : { borderColor: '#cbd5e1', opacity: selectedPreset ? 0.72 : 1, boxShadow: '0 0 0 0 rgba(251,191,36,0)' }}
+                  whileHover={{ opacity: 1 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut' }}
+                  className="group flex flex-col overflow-hidden rounded-xl border bg-white text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                 >
                   <div className="relative h-40 w-full overflow-hidden border-b border-industrial-border">
                     <img
@@ -535,9 +782,18 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                       loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
                     />
-                    <span className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-slate-950/80 text-amber-400">
-                      Click to Select Topic
-                    </span>
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={selectedPreset === spec.presetSubject ? 'selected' : 'select'}
+                        initial={{ opacity: 0, scale: reducedMotion ? 1 : 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.9 }}
+                        transition={{ duration: reducedMotion ? 0 : 0.15 }}
+                        className={`absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${selectedPreset === spec.presetSubject ? 'bg-amber-400 text-slate-950' : 'bg-slate-950/80 text-amber-400'}`}
+                      >
+                        {selectedPreset === spec.presetSubject ? <><Check className="h-3 w-3" /> Selected</> : 'Click to select topic'}
+                      </motion.span>
+                    </AnimatePresence>
                   </div>
                   <div className="p-4 flex-1">
                     <h2 className="text-sm font-bold text-industrial-slate group-hover:text-industrial-amber transition-colors">
@@ -545,7 +801,7 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                     </h2>
                     <p className="mt-1 text-xs text-slate-600 leading-relaxed">{spec.desc}</p>
                   </div>
-                </button>
+                </motion.button>
               ))}
             </div>
 
@@ -563,22 +819,30 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                   </div>
 
                   <ul className="space-y-2.5 text-xs text-slate-600">
-                    {[
-                      'Base polymer (NR, EPDM, NBR, HNBR, FKM, CR, Silicone)',
-                      'Target hardness (Shore A / IRHD) and tensile requirements',
-                      'Cure system (Sulfur / Accelerator vs Peroxide / Coagent)',
-                      'MDR parameters (ML, MH, ts2, t90) or defect observations',
-                      'Service environment (temperature, hydraulic oil, ozone, steam)',
-                    ].map((tip) => (
-                      <li key={tip} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{tip}</span>
+                    {CASE_CHECKLIST.map((tip) => (
+                      <li key={tip.label} className="flex items-start gap-2">
+                        <motion.span
+                          initial={false}
+                          animate={tip.match.test(caseDetails)
+                            ? { color: '#059669', scale: reducedMotion ? 1 : [1, 1.2, 1] }
+                            : { color: '#94a3b8', scale: 1 }}
+                          transition={{ duration: reducedMotion ? 0 : 0.3 }}
+                          className="mt-0.5 shrink-0"
+                          aria-label={tip.match.test(caseDetails) ? 'Mentioned in technical details' : undefined}
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                        </motion.span>
+                        <span>{tip.label}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="bg-industrial-slate text-white rounded-xl p-6 border border-slate-800 space-y-2">
+                <div className="group relative overflow-hidden rounded-xl border border-white/10 bg-industrial-slate p-6 text-white shadow-sm">
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(148,163,184,0.16),transparent_70%)]" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(148,163,184,0.10)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.10)_1px,transparent_1px)] bg-[size:20px_20px] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_80%)]" />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full motion-reduce:hidden" />
+                  <div className="relative space-y-2">
                   <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
                     <ShieldCheck className="w-4 h-4" />
                     <span>Confidentiality Assured</span>
@@ -587,6 +851,7 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                     Formulation details and test data submitted through RubberNeu Technical Support
                     are stored securely and reviewed only by assigned polymer specialists.
                   </p>
+                  </div>
                 </div>
               </div>
 
@@ -596,6 +861,8 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                   heading="Submit a Technical Support Case"
                   description="Select a specialty card above or describe your compounding, curing, or testing issue below."
                   presetSubject={selectedPreset}
+                  presetRevision={presetRevision}
+                  onMessageChange={setCaseDetails}
                   quickTopics={[
                     'Scorch Safety (ts2) Drop',
                     'Compression Set Failure',
@@ -616,31 +883,41 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                 {
                   icon: Mail,
                   title: 'Book Store & Order Desk',
+                  topic: 'Book Store Bulk Order (LKR)',
                   desc: 'ISBN inquiries, LKR institutional bulk quotes, delivery & collection scheduling.',
                 },
                 {
                   icon: Building2,
                   title: 'Directory & Lab Listings',
+                  topic: 'Directory Listing Request',
                   desc: 'Submit your manufacturing plant, raw material catalog, or ISO 17025 lab.',
                 },
                 {
                   icon: Newspaper,
                   title: 'Editorial & Conferences',
+                  topic: 'Editorial / Article Submission',
                   desc: 'Submit technical papers, standards updates, or industry event announcements.',
                 },
               ].map((ch) => (
-                <div
+                <motion.button
                   key={ch.title}
-                  className="bg-white border border-industrial-border rounded-xl p-5 flex items-start gap-3.5"
+                  type="button"
+                  aria-pressed={selectedPreset === ch.topic}
+                  onClick={() => { setSelectedPreset(ch.topic); setPresetRevision((revision) => revision + 1); }}
+                  animate={selectedPreset === ch.topic
+                    ? { borderColor: '#f59e0b', boxShadow: '0 0 0 3px rgba(251,191,36,0.2)' }
+                    : { borderColor: '#cbd5e1', boxShadow: '0 0 0 0 rgba(251,191,36,0)' }}
+                  transition={{ duration: reducedMotion ? 0 : 0.25 }}
+                  className="flex w-full items-start gap-3.5 rounded-xl border bg-white p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
                   <div className="w-9 h-9 rounded-lg bg-industrial-surface border border-industrial-border flex items-center justify-center shrink-0">
                     <ch.icon className="w-4 h-4 text-industrial-steel" />
                   </div>
-                  <div>
-                    <h2 className="text-sm font-bold text-industrial-slate">{ch.title}</h2>
-                    <p className="mt-1 text-xs text-slate-600 leading-relaxed">{ch.desc}</p>
-                  </div>
-                </div>
+                  <span>
+                    <span className="block text-sm font-bold text-industrial-slate">{ch.title}</span>
+                    <span className="mt-1 block text-xs leading-relaxed text-slate-600">{ch.desc}</span>
+                  </span>
+                </motion.button>
               ))}
             </div>
 
@@ -649,6 +926,9 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                 inquiryType="contact"
                 heading="Contact RubberNeu"
                 description="Send a direct message to our editorial, bookstore, or directory operations team."
+                presetSubject={selectedPreset}
+                presetRevision={presetRevision}
+                onTopicChange={setSelectedPreset}
                 quickTopics={[
                   'Directory Listing Request',
                   'Book Store Bulk Order (LKR)',
@@ -667,18 +947,50 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                 <HelpCircle className="w-5 h-5 text-industrial-amber" />
                 <span>Frequently Asked Questions</span>
               </h2>
-              {HELP_FAQS.map((faq) => (
-                <div
+              <div className="flex flex-wrap gap-1.5 pb-2" aria-label="FAQ categories">
+                {FAQ_CATEGORIES.map((category) => <button key={category} type="button" aria-pressed={faqCategory === category}
+                  onClick={() => { setFaqCategory(category); setOpenFaq(category === 'All' ? 0 : FAQ_CATEGORY_BY_INDEX.indexOf(category)); }}
+                  className={`relative rounded-full border px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${faqCategory === category ? 'border-transparent text-white' : 'border-industrial-border bg-white text-slate-600 hover:bg-slate-50'}`}>
+                  {faqCategory === category && <motion.span layoutId="help-faq-filter" transition={{ type: 'spring', stiffness: 400, damping: 30 }} className="absolute inset-0 rounded-full bg-industrial-slate" />}
+                  <span className="relative">{category}</span>
+                </button>)}
+              </div>
+              <AnimatePresence initial={false} mode="popLayout">
+              {HELP_FAQS.map((faq, index) => faqCategory === 'All' || FAQ_CATEGORY_BY_INDEX[index] === faqCategory ? (
+                <motion.div
                   key={faq.q}
-                  className="bg-white border border-industrial-border rounded-xl p-5 shadow-xs"
+                  layout
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  animate={{ boxShadow: openFaq === index ? '0 3px 12px rgba(15,23,42,0.08)' : '0 0 0 rgba(15,23,42,0)', borderLeftColor: openFaq === index ? '#f59e0b' : '#e2e8f0' }}
+                  transition={{ duration: reducedMotion ? 0 : 0.2 }}
+                  className="overflow-hidden rounded-xl border border-l-[3px] border-industrial-border bg-white"
                 >
-                  <h3 className="text-xs sm:text-sm font-bold text-industrial-slate">{faq.q}</h3>
-                  <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{faq.a}</p>
-                </div>
-              ))}
+                  <h3>
+                    <button type="button" aria-expanded={openFaq === index} aria-controls={`faq-answer-${index}`}
+                      onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                      className="flex w-full items-center justify-between gap-3 p-5 text-left text-xs font-bold text-industrial-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:text-sm">
+                      {faq.q}
+                      <motion.span animate={{ rotate: openFaq === index ? 180 : 0 }} transition={{ duration: reducedMotion ? 0 : 0.2 }}>
+                        <ChevronDown aria-hidden="true" className="h-4 w-4 text-slate-500" />
+                      </motion.span>
+                    </button>
+                  </h3>
+                  <AnimatePresence initial={false}>
+                    {openFaq === index && <motion.div id={`faq-answer-${index}`}
+                      initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeInOut' }} className="overflow-hidden">
+                      <p className="px-5 pb-5 text-xs leading-relaxed text-slate-600">{faq.a}</p>
+                    </motion.div>}
+                  </AnimatePresence>
+                </motion.div>
+              ) : null)}
+              </AnimatePresence>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="self-start lg:sticky lg:top-24 lg:col-span-7">
               <InquiryForm
                 inquiryType="help"
                 heading="Need Further Help?"
