@@ -58,7 +58,11 @@ export function errorHandler(
     return;
   }
 
-  if (env.NODE_ENV !== 'production') {
+  // Logged server-side only (never sent to the client) so production 500s are diagnosable in runtime logs.
+  if (env.NODE_ENV === 'production') {
+    const e = err as { name?: string; code?: string; message?: string };
+    console.error('[Unhandled Error]', e?.name, e?.code, e?.message);
+  } else {
     console.error('[Unhandled Error]', err);
   }
 

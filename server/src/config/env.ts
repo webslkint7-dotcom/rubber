@@ -14,6 +14,10 @@ const envSchema = z.object({
   }),
   DB_PASSWORD: z.string().min(8),
   DB_CONNECTION_LIMIT: z.coerce.number().int().min(1).max(100).default(10),
+  DB_SSL: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
 
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
   JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
