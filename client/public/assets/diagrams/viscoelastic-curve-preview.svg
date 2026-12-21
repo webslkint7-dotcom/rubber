@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" fill="none">
+  <rect width="400" height="260" fill="#F8FAFC"/>
+  <rect x="16" y="16" width="368" height="228" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <line x1="56" y1="42" x2="56" y2="210" stroke="#0F172A" stroke-width="1.5"/>
+  <line x1="56" y1="210" x2="356" y2="210" stroke="#0F172A" stroke-width="1.5"/>
+  <line x1="56" y1="90" x2="356" y2="90" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <line x1="56" y1="150" x2="356" y2="150" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+  <!-- E' Storage Modulus -->
+  <path d="M62 60 C120 60, 145 64, 175 125 C205 182, 240 192, 345 196" stroke="#0F766E" stroke-width="3" fill="none"/>
+  <!-- Tan Delta Peak at Tg -->
+  <path d="M62 198 C125 196, 155 188, 180 72 C205 188, 240 196, 345 200" stroke="#D97706" stroke-width="2.5" fill="none"/>
+  <line x1="180" y1="48" x2="180" y2="210" stroke="#94A3B8" stroke-dasharray="3 3"/>
+  <text x="184" y="58" font-family="sans-serif" font-size="11" font-weight="700" fill="#0F172A">Tg</text>
+  <text x="72" y="54" font-family="sans-serif" font-size="10" font-weight="600" fill="#0F766E">E' (Storage Modulus)</text>
+  <text x="230" y="138" font-family="sans-serif" font-size="10" font-weight="600" fill="#D97706">tan δ (Damping Peak)</text>
+  <text x="165" y="230" font-family="sans-serif" font-size="10" fill="#475569">Temperature (°C)</text>
+</svg>
