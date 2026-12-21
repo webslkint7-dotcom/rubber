@@ -19,7 +19,7 @@ export const corsOptions: CorsOptions = {
 
 export const corsMiddleware = cors(corsOptions);
 
-export const helmetMiddleware = helmet({
+export const helmetMiddleware = (helmet as unknown as (options: Record<string, unknown>) => ReturnType<typeof cors>)({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
