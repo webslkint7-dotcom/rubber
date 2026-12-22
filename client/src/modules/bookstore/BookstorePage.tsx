@@ -1,3 +1,4 @@
+import { PageHero } from '../../components/PageHero';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Heart, Search, SlidersHorizontal, X } from 'lucide-react';
@@ -253,16 +254,14 @@ export function BookstorePage() {
   );
 
   return (
+    <>
+    <PageHero eyebrow="Specialized Bookstore (Sri Lankan Rupees)"
+      title={viewMode === 'wishlist' ? 'Saved Wishlist Titles' : 'Technical Books & Reference Publications'}
+      description="Explore specialized rubber engineering handbooks and reference publications priced in LKR."
+      image="/assets/images/Engineering_books_on_dark_desk_a6252429.webp" />
     <section className="bookstore-editorial w-full bg-[#F8FAFC] px-4 py-8 text-slate-900 sm:px-6 lg:px-10">
       <div className="mb-6 flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 xl:flex-row xl:items-end">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Specialized Bookstore (Sri Lankan Rupees)
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {viewMode === 'wishlist' ? 'Saved Wishlist Titles' : 'Technical Books & Reference Publications'}
-          </h1>
-        </div>
+
 
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <div className="relative w-full sm:w-64">
@@ -385,5 +384,6 @@ export function BookstorePage() {
         </motion.div>}
       </dialog>
     </section>
+    </>
   );
 }

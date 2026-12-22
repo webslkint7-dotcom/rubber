@@ -1,5 +1,7 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { ExternalLink, Globe, Mail, X } from 'lucide-react';
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ExternalLink, FileText, MapPin, X } from 'lucide-react';
 import type { DirectoryEntry } from './directoryTypes';
 
 interface SpecDrawerProps {
@@ -9,131 +11,76 @@ interface SpecDrawerProps {
 }
 
 export function SpecDrawer({ entry, onClose, onInquire }: SpecDrawerProps) {
+  const reducedMotion = useReducedMotion();
   const specEntries = entry?.specs_json ? Object.entries(entry.specs_json) : [];
+  useEffect(() => {
+    if (!entry) return;
+    const handleKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [entry, onClose]);
 
-  return (
+  return createPortal(
     <AnimatePresence>
-      {entry && (
-        <div className="fixed inset-0 z-50">
-          {/* Blurred Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 backdrop-blur-sm bg-slate-900/40"
-            onClick={onClose}
-            aria-hidden="true"
-          />
-
-          {/* Spring Slide-Over Drawer */}
-          <motion.aside
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-            aria-label="Technical Specification Drawer"
-            className="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col z-10 border-l border-industrial-border"
-          >
-            {/* Machine Title / Country Header */}
-            <div className="px-5 py-4 bg-industrial-slate text-white flex items-start justify-between gap-3 shrink-0">
+      {entry && <div className="fixed inset-0 z-[200]">
+        <motion.div aria-hidden="true" onClick={onClose}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.2 }}
+          className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]" />
+        <motion.aside role="dialog" aria-modal="true" aria-labelledby="spec-drawer-title"
+          initial={reducedMotion ? false : { x: '100%' }} animate={{ x: 0 }} exit={reducedMotion ? undefined : { x: '100%' }}
+          transition={{ type: 'spring', stiffness: 360, damping: 36 }}
+          className="absolute inset-y-0 right-0 flex w-full max-w-[500px] flex-col border-l border-slate-200 bg-white shadow-2xl">
+          <div className="shrink-0 border-b border-slate-200 bg-white px-5 py-5 sm:px-7">
+            <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
-                    {entry.sub_category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-800 text-slate-200 border border-slate-700">
-                    <Globe className="w-3 h-3 text-amber-400" />
-                    {entry.country}
-                  </span>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-teal-800">
+                  <FileText aria-hidden="true" className="h-3.5 w-3.5" /> Specification sheet
                 </div>
-                <h2 className="mt-1 text-base font-bold leading-snug">{entry.name}</h2>
-                <p className="text-xs text-slate-300 mt-0.5 truncate">{entry.organization}</p>
+                <h2 id="spec-drawer-title" className="mt-3 text-xl font-bold leading-tight tracking-tight text-slate-900 sm:text-2xl">{entry.name}</h2>
+                <p className="mt-1 text-sm text-slate-600">{entry.organization}</p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close specification drawer"
-                className="p-1.5 rounded-md hover:bg-slate-800 text-slate-300 hover:text-white shrink-0"
-              >
-                <X className="w-5 h-5" />
+              <button type="button" autoFocus onClick={onClose} aria-label="Close specification drawer"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
+                <X className="h-5 w-5" />
               </button>
             </div>
-
-            {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-5 text-sm">
-              {entry.image_url && (
-                <div className="rounded-lg overflow-hidden border border-industrial-border aspect-[16/10] bg-industrial-surface">
-                  <img
-                    src={entry.image_url}
-                    alt={entry.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
-
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-industrial-steel mb-2">
-                  Technical Specifications
-                </h3>
-                {specEntries.length === 0 ? (
-                  <p className="text-xs text-slate-500">No structured specifications listed.</p>
-                ) : (
-                  <dl className="divide-y divide-industrial-border border border-industrial-border rounded-lg bg-industrial-surface overflow-hidden">
-                    {specEntries.map(([key, value]) => (
-                      <div
-                        key={key}
-                        className="px-3.5 py-2.5 flex justify-between gap-4 text-xs hover:bg-white transition-colors"
-                      >
-                        <dt className="font-medium text-slate-600 capitalize">
-                          {key.replace(/([A-Z])/g, ' $1').trim()}
-                        </dt>
-                        <dd className="font-bold text-industrial-slate text-right tabular-nums">
-                          {Array.isArray(value)
-                            ? value.join(', ')
-                            : typeof value === 'boolean'
-                              ? value
-                                ? 'Yes'
-                                : 'No'
-                              : String(value)}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
+            <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700">{entry.sub_category}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-700"><MapPin className="h-3.5 w-3.5" />{entry.country}</span>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5 sm:px-7">
+            {entry.image_url && <div className="aspect-[16/9] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+              <img src={entry.image_url} alt={entry.name} className="h-full w-full object-cover" />
+            </div>}
+            <section>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <h3 className="text-base font-bold tracking-tight text-slate-900">Technical specifications</h3>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">{specEntries.length} fields</span>
               </div>
-
-              {entry.website_url && (
-                <a
-                  href={entry.website_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold border border-industrial-border rounded-lg text-industrial-slate hover:bg-slate-50 transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-industrial-steel" />
-                  <span>Visit Supplier Website</span>
-                </a>
-              )}
-            </div>
-
-            {/* Sticky Bottom Amber Request Quote Button */}
-            <div className="p-4 border-t border-industrial-border bg-white shrink-0">
-              <button
-                type="button"
-                onClick={() => onInquire(entry)}
-                className="group relative overflow-hidden w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold bg-industrial-amber text-white rounded-lg hover:bg-amber-600 shadow-sm transition-colors"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent -skew-x-12"
-                />
-                <Mail className="relative w-4 h-4" />
-                <span className="relative">Request Quote</span>
-              </button>
-            </div>
-          </motion.aside>
-        </div>
-      )}
-    </AnimatePresence>
+              {specEntries.length ? <dl className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                {specEntries.map(([key, value]) => <div key={key} className="flex items-start justify-between gap-4 px-4 py-3 text-sm">
+                  <dt className="capitalize text-slate-600">{key.replace(/([A-Z])/g, ' $1').trim()}</dt>
+                  <dd className="text-right font-mono text-xs font-semibold leading-5 text-slate-900 tabular-nums">
+                    {Array.isArray(value) ? value.join(', ') : typeof value === 'boolean' ? value ? 'Yes' : 'No' : String(value)}
+                  </dd>
+                </div>)}
+              </dl> : <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">No structured specifications listed.</p>}
+            </section>
+            {entry.website_url && <a href={entry.website_url} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:underline">
+              Visit Supplier Website <ExternalLink className="h-4 w-4" />
+            </a>}
+          </div>
+          <div className="shrink-0 border-t border-slate-200 bg-white px-5 py-4 sm:px-7">
+            <button type="button" onClick={() => onInquire(entry)}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white transition-colors hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2">
+              Request Quote <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </motion.aside>
+      </div>}
+    </AnimatePresence>, document.body
   );
 }

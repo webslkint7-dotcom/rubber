@@ -1,3 +1,4 @@
+import { PageHero } from '../../components/PageHero';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Building2, Check, Columns3, Globe, Search, SlidersHorizontal } from 'lucide-react';
@@ -231,17 +232,14 @@ export function DirectoryPage({ title, section }: DirectoryPageProps) {
     : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5';
 
   return (
+    <>
+    <PageHero eyebrow="Global Rubber Industry Directory" title={title}
+      description="Explore verified suppliers, capabilities and technical specifications across the rubber industry."
+      image={SECTION_FALLBACK_IMAGES[activeSection]} />
     <section className={`w-full px-4 sm:px-6 lg:px-10 ${isRawMaterials ? 'pt-4 pb-6 lg:pt-5' : 'py-10'} ${comparison.length >= 2 ? 'pb-48' : ''}`}>
       <div className={`border-b border-industrial-border ${isRawMaterials ? 'mb-4 pb-3' : 'pb-6 mb-6'}`}>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-industrial-amber">
-              Global Rubber Industry Directory
-            </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-industrial-slate mt-1">
-              {title}
-            </h1>
-          </div>
+
 
           {/* Processing vs Testing Toggle on Machine & Equipment */}
           {isEquipmentRoute && (
@@ -464,7 +462,7 @@ export function DirectoryPage({ title, section }: DirectoryPageProps) {
                     <button
                       type="button"
                       onClick={() => setSelectedSpecEntry(entry)}
-                      className="px-3 py-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold border border-industrial-border rounded hover:bg-slate-50 text-industrial-slate"
+                      className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:border-teal-300 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5 text-industrial-steel" />
                       <span>Specs</span>
@@ -472,13 +470,9 @@ export function DirectoryPage({ title, section }: DirectoryPageProps) {
                     <button
                       type="button"
                       onClick={() => setInquiryEntry(entry)}
-                      className="group/btn relative overflow-hidden flex-1 px-3 py-1.5 text-xs font-semibold bg-industrial-amber text-white rounded hover:bg-amber-600 shadow-xs transition-colors"
+                      className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent -skew-x-12"
-                      />
-                      <span className="relative">Request Quote / Specs</span>
+                      Request Quote
                     </button>
                   </div>
                 </motion.article>
@@ -520,5 +514,6 @@ export function DirectoryPage({ title, section }: DirectoryPageProps) {
         onClear={() => { setComparison([]); setShowComparison(false); }}
       />
     </section>
+    </>
   );
 }

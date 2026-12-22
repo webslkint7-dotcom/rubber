@@ -1,3 +1,4 @@
+import { PageHero } from '../../components/PageHero';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -108,15 +109,12 @@ export function ArticlesPage() {
   };
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-10">
+    <>
+    <PageHero eyebrow="Technical Articles Hub" title={headingTitle} description={headingDesc}
+      image={FALLBACK_ARTICLES.find(article => activeCategory === 'all' || article.category === activeCategory)?.preview_image_url || '/assets/images/Rubber_compounding_in_industrial…_83d7b828.webp'} />
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-8">
       <div className="border-b border-industrial-border pb-6 mb-8">
-        <p className="text-xs font-bold uppercase tracking-wider text-industrial-amber">
-          Technical Articles Hub
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-industrial-slate mt-1">
-          {headingTitle}
-        </h1>
-        <p className="mt-2 text-sm text-slate-600 max-w-3xl">{headingDesc}</p>
+
 
         {/* Category Filter Tabs (All + 5 Categories) + Search */}
         <div className="mt-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -213,5 +211,6 @@ export function ArticlesPage() {
         </div>
       )}
     </section>
+    </>
   );
 }

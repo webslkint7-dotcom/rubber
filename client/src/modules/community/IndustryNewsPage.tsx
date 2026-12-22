@@ -1,3 +1,4 @@
+import { PageHero } from '../../components/PageHero';
 import { useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, Newspaper, PenLine, Search, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -70,21 +71,10 @@ export function IndustryNewsPage({ items, loading, fallbackImage, canWrite }: {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pb-14">
-      <header className="relative isolate overflow-hidden border-b border-slate-800 bg-[#0B1120] text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_10%,rgba(234,88,12,0.19),transparent_52%)]" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.045)_1px,transparent_1px)] bg-[size:36px_36px] [mask-image:linear-gradient(to_left,black,transparent_80%)]" />
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-10">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-orange-300">
-                <span className="h-2 w-2 rounded-full bg-orange-400" /> RubberNeu / Editorial desk
-              </div>
-              <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">Industry News</h1>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-                Regulatory updates, sustainable compounding breakthroughs, and the latest developments across the rubber industry.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <PageHero eyebrow="RubberNeu / Editorial desk" title="Industry News"
+        description="Regulatory updates, sustainable compounding breakthroughs, and the latest developments across the rubber industry."
+        image="/assets/images/Natural_rubber_sheets_on_table_e71c5ce5.webp">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <label className="flex min-h-12 items-center gap-2.5 rounded-xl border border-white/20 bg-white/10 px-3.5 focus-within:border-orange-400">
                 <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-300" />
                 <span className="sr-only">Search news</span>
@@ -96,9 +86,7 @@ export function IndustryNewsPage({ items, loading, fallbackImage, canWrite }: {
                 <PenLine aria-hidden="true" className="h-4 w-4" /> Write news
               </Link>}
             </div>
-          </div>
-        </div>
-      </header>
+      </PageHero>
       <div className="mx-auto max-w-7xl px-4 pt-7 sm:px-6 sm:pt-10 lg:px-10">
         {loading ? (
           <div role="status" aria-label="Loading news" className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white" />

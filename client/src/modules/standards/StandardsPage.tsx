@@ -1,3 +1,4 @@
+import { PageHero } from '../../components/PageHero';
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion';
 import {
@@ -313,42 +314,13 @@ export function StandardsPage() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="w-full space-y-8 pb-12">
-      {/* Top Visual Banner */}
-      <section className="relative bg-industrial-slate text-white border-b border-slate-800 overflow-hidden">
-        <img
-          src="/assets/images/Modern_rubber_testing_laboratory…_9c6541c0.webp"
-          alt="Elastomer testing laboratory and standards verification"
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-slate-950/70"
-        />
-
-        <div className="relative w-full px-4 sm:px-6 lg:px-10 py-4 sm:py-6 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="max-w-3xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/30">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              International Standards Index
-            </span>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
-              Rubber &amp; Elastomer Standards Reference
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Searchable specification reference across BS ISO, ASTM, MIL, DTD, AMS, Fire &amp;
-              Rail, and Food/Potable Water compliance standards.
-            </p>
-          </div>
-
-          <div className="bg-slate-900/80 border border-slate-700 rounded-lg p-3.5 max-w-md text-xs text-slate-200 flex items-start gap-2.5 backdrop-blur-xs">
-            <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <span>
-              This index aids discovery only. Consult the current official publication from the
-              issuing body for authoritative compliance requirements.
-            </span>
-          </div>
-        </div>
-      </section>
+      <PageHero eyebrow="International Standards Index" title="Rubber & Elastomer Standards Reference"
+        description="Searchable specification reference across BS ISO, ASTM, MIL, DTD, AMS, Fire & Rail, and Food/Potable Water compliance standards."
+        image="/assets/images/Modern_rubber_testing_laboratory…_9c6541c0.webp"
+        aside={<div className="flex items-start gap-2.5 rounded-xl border border-white/25 bg-slate-900/65 p-4 text-sm text-slate-100 backdrop-blur-sm">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+          <span>This index aids discovery only. Consult the current official publication from the issuing body for authoritative compliance requirements.</span>
+        </div>} />
 
       {/* Filter & View Controls */}
       <section className="w-full px-4 sm:px-6 lg:px-10 space-y-6">

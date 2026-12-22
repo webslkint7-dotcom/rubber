@@ -1,3 +1,4 @@
+import { PageHero } from '../../components/PageHero';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import {
@@ -499,11 +500,12 @@ function InquiryForm({
   );
 }
 
-function SupportHero({ title, mode, badge, subtitle }: {
+function SupportHero({ title, mode, badge, subtitle, image }: {
   title: string;
   mode: 'technical-support' | 'contact' | 'help';
   badge: string;
   subtitle: string;
+  image: string;
 }) {
   const links = [
     { to: '/technical-support', label: 'Technical Support', icon: Wrench, mode: 'technical-support' },
@@ -511,26 +513,17 @@ function SupportHero({ title, mode, badge, subtitle }: {
     { to: '/help', label: 'Help Center', icon: LifeBuoy, mode: 'help' },
   ];
   return (
-    <section className="relative isolate overflow-hidden border-b border-slate-800 bg-[#0B1120] text-white">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_15%,rgba(13,148,136,0.23),transparent_55%)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.045)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:linear-gradient(to_left,black,transparent_85%)]" />
-      <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-10">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">
-          <LifeBuoy aria-hidden="true" className="h-4 w-4" /> {badge}
-        </div>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{subtitle}</p>
-        <nav aria-label="Support pages" className="mt-6 flex flex-wrap gap-2">
-          {links.map(({ to, label, icon: Icon, mode: linkMode }) => (
-            <NavLink key={to} to={to} aria-current={mode === linkMode ? 'page' : undefined}
-              className={'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ' +
-                (mode === linkMode ? 'border-teal-400/50 bg-teal-400/15 text-teal-100' : 'border-white/20 bg-white/5 text-slate-200 hover:border-white/40 hover:bg-white/10')}>
-              <Icon aria-hidden="true" className="h-4 w-4" /> {label}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
-    </section>
+    <PageHero eyebrow={badge} title={title} description={subtitle} image={image}>
+      <nav aria-label="Support pages" className="mt-6 flex flex-wrap gap-2">
+        {links.map(({ to, label, icon: Icon, mode: linkMode }) => (
+          <NavLink key={to} to={to} aria-current={mode === linkMode ? 'page' : undefined}
+            className={'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ' +
+              (mode === linkMode ? 'border-teal-300/70 bg-teal-700 text-white' : 'border-white/35 bg-slate-900/45 text-white hover:bg-slate-900/65')}>
+            <Icon aria-hidden="true" className="h-4 w-4" /> {label}
+          </NavLink>
+        ))}
+      </nav>
+    </PageHero>
   );
 }
 
@@ -589,37 +582,14 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
   return (
     <div className="w-full space-y-8 pb-12">
       {mode === 'news' ? null : mode === 'technical-support' || mode === 'contact' || mode === 'help' ? (
-        <SupportHero title={title} mode={mode} badge={hero.badge} subtitle={hero.subtitle} />
+        <SupportHero title={title} mode={mode} badge={hero.badge} subtitle={hero.subtitle} image={hero.image} />
       ) : (
-      <section className="relative bg-industrial-slate text-white border-b border-slate-800 overflow-hidden">
-        <img
-          src={hero.image}
-          alt={title}
-          className="absolute inset-0 w-full h-full object-cover opacity-35"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-slate-950/65"
-        />
-
-        <div className={`relative w-full px-4 sm:px-6 lg:px-10 ${mode === 'conferences' ? 'py-4 sm:py-6' : 'py-10 sm:py-14'}`}>
-          <div className="max-w-3xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/30">
-              <LifeBuoy className="w-3.5 h-3.5" />
-              {hero.badge}
-            </span>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
-              {title}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{hero.subtitle}</p>
-            {nextEvent && <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-slate-900/75 px-3 py-1 text-xs font-semibold text-amber-300 backdrop-blur-md">
-              <Clock aria-hidden="true" className="h-3.5 w-3.5" />
-              {daysUntilEvent(nextEvent.event_date, today) === 0 ? 'Next event today' : `${daysUntilEvent(nextEvent.event_date, today)} ${daysUntilEvent(nextEvent.event_date, today) === 1 ? 'day' : 'days'} until next event`}
-            </span>}
-          </div>
-        </div>
-      </section>
-
+      <PageHero eyebrow={hero.badge} title={title} description={hero.subtitle} image={hero.image}>
+        {nextEvent && <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-slate-900/50 px-3 py-1.5 text-xs font-semibold text-white">
+          <Clock aria-hidden="true" className="h-3.5 w-3.5" />
+          {daysUntilEvent(nextEvent.event_date, today) === 0 ? 'Next event today' : `${daysUntilEvent(nextEvent.event_date, today)} ${daysUntilEvent(nextEvent.event_date, today) === 1 ? "day" : "days"} until next event`}
+        </span>}
+      </PageHero>
       )}
 
       <section className={mode === 'news' ? 'w-full' : mode === 'technical-support' || mode === 'contact' || mode === 'help'
