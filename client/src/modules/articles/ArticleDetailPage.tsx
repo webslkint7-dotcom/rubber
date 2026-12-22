@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bookmark, Download, Expand, Share2, X } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { httpClient } from '../../services/httpClient';
+import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { ReadingProgress } from '../../components/ReadingProgress';
 import { ARTICLE_CATEGORY_META, FALLBACK_ARTICLES, type ArticleDetail } from './articleTypes';
 
 export function ArticleDetailPage() {
@@ -11,6 +13,7 @@ export function ArticleDetailPage() {
   const [bookmarked, setBookmarked] = useState(false);
   const [shareStatus, setShareStatus] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  const revealRef = useScrollReveal<HTMLElement>(article?.slug);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +63,8 @@ export function ArticleDetailPage() {
   const iconButton = 'inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-400';
 
   return (
-    <article className="editorial-reader bg-[#F8FAFC] text-[#0F172A]">
+    <article ref={revealRef} className="editorial-reader bg-[#F8FAFC] text-[#0F172A]">
+      <ReadingProgress />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <header className="border-b border-slate-200 py-7 sm:py-10">
           <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-slate-500">
@@ -103,7 +107,7 @@ export function ArticleDetailPage() {
             </section>
           </div>
           <aside className="space-y-4 lg:sticky lg:top-28">
-            <figure className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <figure data-diagram className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               {diagram ? <div className="relative p-4">
                 <img src={diagram} alt={article.title + ' engineering schematic'} className="max-h-80 w-full object-contain" />
                 <button type="button" onClick={() => dialog.current?.showModal()} aria-label="Expand figure" className={'absolute right-3 top-3 ' + iconButton}><Expand className="h-4 w-4" /></button>
@@ -119,7 +123,7 @@ export function ArticleDetailPage() {
         </div>
         <section className="border-t border-slate-200 py-8">
           <h2 className="mb-4 text-xl font-semibold tracking-tight">Related Technical Briefs</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{related.map((item) => <Link key={item.id} to={'/articles/' + item.category + '/' + item.slug} className="rounded-xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-slate-300">
+          <div data-stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{related.map((item) => <Link key={item.id} to={'/articles/' + item.category + '/' + item.slug} className="rounded-xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-slate-300">
             <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">{ARTICLE_CATEGORY_META[item.category].label}</span>
             <h3 className="mt-3 font-semibold leading-snug">{item.title}</h3>
           </Link>)}</div>

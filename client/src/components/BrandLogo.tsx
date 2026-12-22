@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 
-export function BrandLogo() {
+export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center shrink-0 group focus:outline-none">
+    <Link to="/" className="flex shrink-0 items-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600">
       <img
-        src="/assets/images/rubberneu-logo.webp"
-        alt="RubberNeu — Everything About Rubber."
-        className="block h-9 w-auto object-contain"
+        src="/assets/images/rubberneu-logo-transparent.png"
+        alt="RubberNeu — Everything About Rubber"
+        className={'block h-auto object-contain transition-[width] duration-300 motion-reduce:transition-none ' + (compact ? 'w-[112px] sm:w-[150px]' : 'w-[142px] sm:w-[185px] lg:w-[210px]')}
       />
     </Link>
   );
 }
+

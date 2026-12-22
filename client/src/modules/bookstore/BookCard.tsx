@@ -19,7 +19,7 @@ export function BookCard({ book, portrait = false }: { book: BookItem; portrait?
         </span>
         <button type="button" onClick={() => toggleWishlist(book.id)} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={saved}
           className="absolute right-3 top-3 z-10 rounded-full border border-white/60 bg-white/90 p-2 text-slate-600 backdrop-blur-sm hover:text-orange-600">
-          <motion.span key={String(saved)} initial={reducedMotion ? false : { scale: 0.8 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }}>
+          <motion.span key={String(saved)} initial={reducedMotion ? false : { scale: 0.8 }} animate={{ scale: 1, rotate: saved && !reducedMotion ? -10 : 0 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }}>
             <Heart className={'h-4 w-4 ' + (saved ? 'fill-orange-600 text-orange-600' : '')} />
           </motion.span>
         </button>

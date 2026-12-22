@@ -1,28 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  Eye,
-  EyeOff,
-  FlaskConical,
-  Lock,
-  Mail,
-  ShieldCheck,
-  User,
-} from 'lucide-react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { ArrowRight, BookOpen, Building2, Check, Eye, EyeOff, FlaskConical, LockKeyhole, LoaderCircle, Mail, ShieldCheck, User } from 'lucide-react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../app/AuthProvider';
 
 interface AuthPageProps {
   initialMode?: 'login' | 'register';
 }
-
-const DEMO_ACCOUNTS = [
-  { label: 'Customer', email: 'customer@rubberneu.com', pass: 'Customer@Rubber2026!' },
-  { label: 'Editor', email: 'editor@rubberneu.com', pass: 'Editor@Rubber2026!' },
-  { label: 'Admin', email: 'admin@rubberneu.com', pass: 'Admin@Rubber2026!' },
-];
 
 export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   const { user, login, register } = useAuth();
@@ -97,348 +80,120 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
     }
   };
 
-  return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-10 lg:py-14">
-      <div className="bg-white border border-industrial-border rounded-2xl overflow-hidden shadow-lg grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Panel: Industrial Blueprint & Telemetry Showcase */}
-        <div className="lg:col-span-5 relative bg-industrial-slate text-white p-8 sm:p-10 flex flex-col justify-between overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-10"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, #94A3B8 1px, transparent 1px), linear-gradient(to bottom, #94A3B8 1px, transparent 1px)',
-              backgroundSize: '24px 24px',
-            }}
-          />
+  const features = [
+    { icon: BookOpen, title: 'Specialized Bookstore (LKR)', description: 'Live stock, wishlist sync & server-verified Rs. orders.' },
+    { icon: FlaskConical, title: '40+ Verified Directory Listings', description: 'Raw materials, Banbury mixers, rheometers & ISO 17025 labs.' },
+    { icon: ShieldCheck, title: 'Zero-Trust Session Security', description: 'Argon2id hashing with HttpOnly SameSite=Lax cookies.' },
+  ];
+  const inputClass = 'h-12 w-full rounded-xl border border-slate-300 bg-white pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-500 transition focus:border-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-700/[0.15]';
 
-          <div className="relative z-10 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-bold uppercase tracking-widest text-amber-400">
-              <span>RubberNeu Portal</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">
-              {mode === 'login'
-                ? 'Welcome back to Everything About Rubber.'
-                : 'Join the Global Elastomer Engineering Hub.'}
-            </h1>
-
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Access peer-relevant compounding briefs, save technical handbooks to your wishlist,
-              complete server-verified Rs. orders, and submit direct supplier &amp; lab RFQs.
-            </p>
-
-            {/* Platform Highlights */}
-            <div className="space-y-3 pt-2">
-              {[
-                {
-                  icon: BookOpen,
-                  title: 'Specialized Bookstore (LKR)',
-                  desc: 'Transactional Rs. checkout with live stock & wishlist sync.',
-                },
-                {
-                  icon: FlaskConical,
-                  title: '40+ Verified Directory Listings',
-                  desc: 'Raw materials, Banbury mixers, rheometers & ISO 17025 labs.',
-                },
-                {
-                  icon: ShieldCheck,
-                  title: 'Zero-Trust Session Security',
-                  desc: 'Argon2id password hashing with HttpOnly SameSite=Lax cookies.',
-                },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="flex items-start gap-3 p-3 rounded-lg bg-slate-800/60 border border-slate-700/80"
-                >
-                  <item.icon className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-bold text-white">{item.title}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{item.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative z-10 mt-8 pt-6 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-            <span>BS ISO • ASTM • MIL • EN 45545</span>
-            <span className="text-amber-400 font-semibold">RubberNeu v1.0</span>
-          </div>
+  return <section className="grid min-h-[calc(100svh-9rem)] bg-[#F8FAFC] font-sans text-[#0F172A] lg:grid-cols-[45fr_55fr]">
+    <aside className="relative overflow-hidden bg-gradient-to-br from-[#0B1120] to-[#111827] px-5 py-7 text-white sm:px-8 lg:flex lg:flex-col lg:justify-between lg:px-10 lg:py-12 xl:px-16">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: 'radial-gradient(ellipse at 12% 8%, rgba(13,148,136,.24), transparent 52%), linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg,rgba(255,255,255,.04) 1px, transparent 1px)', backgroundSize: 'auto, 32px 32px, 32px 32px' }} />
+      <div className="relative space-y-6">
+        <Link to="/" className="inline-block rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-300">
+          <img src="/assets/images/rubberneu-logo-transparent.png" alt="RubberNeu — Everything About Rubber" className="w-40 brightness-0 invert sm:w-48" />
+        </Link>
+        <div>
+          <span className="inline-flex rounded-full border border-amber-300/35 bg-amber-300/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-amber-300">Portal</span>
+          <h1 className="mt-4 max-w-lg text-2xl font-bold leading-tight tracking-tight sm:text-3xl xl:text-4xl">Precision knowledge for elastomer engineering.</h1>
         </div>
-
-        {/* Right Panel: Interactive Sign In / Sign Up Form */}
-        <div className="lg:col-span-7 p-8 sm:p-10 lg:p-12 flex flex-col justify-center">
-          {/* Segmented Mode Switcher */}
-          <div className="inline-flex p-1 rounded-lg bg-industrial-surface border border-industrial-border w-full sm:w-auto self-start">
-            <button
-              type="button"
-              onClick={() => switchMode('login')}
-              className={`flex-1 sm:flex-initial px-5 py-2 text-xs font-bold rounded-md transition-colors ${
-                mode === 'login'
-                  ? 'bg-industrial-slate text-white shadow-xs'
-                  : 'text-slate-600 hover:text-industrial-slate'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => switchMode('register')}
-              className={`flex-1 sm:flex-initial px-5 py-2 text-xs font-bold rounded-md transition-colors ${
-                mode === 'register'
-                  ? 'bg-industrial-amber text-white shadow-xs'
-                  : 'text-slate-600 hover:text-industrial-slate'
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
-
-          <div className="mt-6">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-industrial-slate">
-              {mode === 'login' ? 'Sign in to your account' : 'Create your RubberNeu account'}
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              {mode === 'login'
-                ? 'Enter your credentials to access your wishlist, cart, and order history.'
-                : 'Register as a Customer to manage orders, wishlists, and technical inquiries.'}
-            </p>
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="mt-5 p-3 text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg"
-            >
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            {mode === 'register' && (
-              <div>
-                <span className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Account Type
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setAccountType('customer')}
-                    className={`p-2.5 text-left rounded-lg border text-xs transition-colors ${
-                      accountType === 'customer'
-                        ? 'bg-industrial-slate text-white border-industrial-slate'
-                        : 'bg-industrial-surface text-slate-700 border-industrial-border hover:border-industrial-steel'
-                    }`}
-                  >
-                    <div className="font-bold">Customer / Buyer</div>
-                    <div
-                      className={`text-[10px] mt-0.5 ${
-                        accountType === 'customer' ? 'text-slate-300' : 'text-slate-500'
-                      }`}
-                    >
-                      Book store, wishlist &amp; orders
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAccountType('writer')}
-                    className={`p-2.5 text-left rounded-lg border text-xs transition-colors ${
-                      accountType === 'writer'
-                        ? 'bg-industrial-amber text-white border-industrial-amber'
-                        : 'bg-industrial-surface text-slate-700 border-industrial-border hover:border-industrial-amber'
-                    }`}
-                  >
-                    <div className="font-bold">News Writer</div>
-                    <div
-                      className={`text-[10px] mt-0.5 ${
-                        accountType === 'writer' ? 'text-amber-100' : 'text-slate-500'
-                      }`}
-                    >
-                      Write &amp; upload news (Admin approval)
-                    </div>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {mode === 'register' && (
-              <div>
-                <label htmlFor="auth-name" className="block text-xs font-semibold text-slate-700">
-                  Full Name
-                </label>
-                <div className="relative mt-1.5">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                  <input
-                    id="auth-name"
-                    type="text"
-                    required
-                    minLength={2}
-                    maxLength={150}
-                    placeholder="e.g. Ruwan Silva"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="w-full h-10 pl-9 pr-3 text-sm bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="auth-email" className="block text-xs font-semibold text-slate-700">
-                Work or Personal Email
-              </label>
-              <div className="relative mt-1.5">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  id="auth-email"
-                  type="email"
-                  required
-                  placeholder="engineer@company.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-10 pl-9 pr-3 text-sm bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-700">
-                Password
-              </label>
-              <div className="relative mt-1.5">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  id="auth-password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder={mode === 'register' ? 'Create a strong password' : 'Enter your password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-10 pl-9 pr-10 text-sm bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-2.5 p-0.5 text-slate-400 hover:text-industrial-slate"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-
-              {/* Live Password Policy Checklist for Sign Up */}
-              {mode === 'register' && (
-                <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-                  {passwordChecks.map((check) => (
-                    <div
-                      key={check.label}
-                      className={`flex items-center gap-1.5 text-[11px] font-medium ${
-                        check.ok ? 'text-emerald-700' : 'text-slate-400'
-                      }`}
-                    >
-                      <span
-                        className={`w-3.5 h-3.5 rounded-full flex items-center justify-center ${
-                          check.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400'
-                        }`}
-                      >
-                        <Check className="w-2.5 h-2.5" />
-                      </span>
-                      <span>{check.label}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {mode === 'register' && (
-              <div>
-                <label
-                  htmlFor="auth-confirm-password"
-                  className="block text-xs font-semibold text-slate-700"
-                >
-                  Confirm Password
-                </label>
-                <div className="relative mt-1.5">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                  <input
-                    id="auth-confirm-password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    placeholder="Re-enter your password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className={`w-full h-10 pl-9 pr-3 text-sm bg-industrial-surface border rounded-lg focus:bg-white focus:outline-none focus:ring-2 ${
-                      confirmPassword.length > 0 && !passwordsMatch
-                        ? 'border-red-300 focus:ring-red-500'
-                        : 'border-industrial-border focus:ring-industrial-steel'
-                    }`}
-                  />
-                </div>
-                {confirmPassword.length > 0 && (
-                  <p
-                    className={`mt-1.5 text-[11px] font-medium ${
-                      passwordsMatch ? 'text-emerald-700' : 'text-red-600'
-                    }`}
-                  >
-                    {passwordsMatch ? 'Passwords match' : 'Passwords do not match'}
-                  </p>
-                )}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className={`w-full h-11 inline-flex items-center justify-center gap-2 text-sm font-bold text-white rounded-lg shadow-xs transition-colors disabled:opacity-60 ${
-                mode === 'login'
-                  ? 'bg-industrial-slate hover:bg-industrial-charcoal'
-                  : 'bg-industrial-amber hover:bg-amber-700'
-              }`}
-            >
-              <span>
-                {submitting
-                  ? mode === 'login'
-                    ? 'Signing in...'
-                    : 'Creating account...'
-                  : mode === 'login'
-                    ? 'Sign In'
-                    : 'Create Account'}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          {/* Seeded Demo Quick-Fill for Sign In */}
-          {mode === 'login' && (
-            <div className="mt-6 pt-5 border-t border-industrial-border">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                Seeded Demo Accounts (Quick Fill)
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {DEMO_ACCOUNTS.map((demo) => (
-                  <button
-                    key={demo.label}
-                    type="button"
-                    onClick={() => {
-                      setEmail(demo.email);
-                      setPassword(demo.pass);
-                    }}
-                    className="px-2.5 py-1 text-[11px] font-semibold rounded-md bg-industrial-surface border border-industrial-border text-industrial-slate hover:border-industrial-steel hover:text-industrial-steel transition-colors"
-                  >
-                    Fill {demo.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <p className="mt-6 text-[11px] text-slate-400 flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-industrial-steel shrink-0" />
-            <span>Protected by Argon2id password hashing &amp; HttpOnly session cookies.</span>
-          </p>
+        <div className="hidden space-y-3 lg:block">
+          {features.map(feature => <div key={feature.title} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-300/10 text-teal-300"><feature.icon className="h-5 w-5" /></span>
+            <div><h2 className="text-sm font-semibold text-white">{feature.title}</h2><p className="mt-1 text-sm leading-relaxed text-slate-300">{feature.description}</p></div>
+          </div>)}
         </div>
       </div>
-    </section>
-  );
+      <div className="relative mt-8 hidden flex-wrap gap-2 border-t border-white/10 pt-6 lg:flex">
+        {['BS ISO', 'ASTM', 'MIL', 'EN 45545'].map(standard => <span key={standard} className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300">{standard}</span>)}
+      </div>
+    </aside>
+    <div className="flex items-center justify-center px-5 py-9 sm:px-8 lg:px-12 lg:py-14">
+      <div className="w-full max-w-[480px] rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <div className="relative grid min-h-12 grid-cols-2 rounded-xl border border-slate-200 bg-slate-200/70 p-1">
+          <span aria-hidden="true" className={'absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none ' + (mode === 'register' ? 'translate-x-full' : '')} />
+          {(['login', 'register'] as const).map(value => <button key={value} type="button" aria-pressed={mode === value} onClick={() => switchMode(value)}
+            className={'relative z-10 min-h-11 rounded-lg px-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 ' + (mode === value ? 'text-teal-800' : 'text-slate-600 hover:text-slate-900')}>
+            {value === 'login' ? 'Sign In' : 'Create Account'}
+          </button>)}
+        </div>
+        <div className="mt-7">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{mode === 'login' ? 'Sign in to your account' : 'Create your account'}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{mode === 'login' ? 'Access your wishlist, cart, and order history.' : 'Set up your RubberNeu account for books, orders, and technical inquiries.'}</p>
+        </div>
+        {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {mode === 'register' && <>
+            <fieldset>
+              <legend className="mb-2 text-sm font-semibold text-slate-800">Account type</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(['customer', 'writer'] as const).map(type => <button key={type} type="button" aria-pressed={accountType === type} onClick={() => setAccountType(type)}
+                  className={'min-h-11 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-colors ' + (accountType === type ? 'border-teal-600 bg-teal-50 text-teal-900' : 'border-slate-300 bg-white text-slate-700 hover:border-teal-600')}>
+                  {type === 'customer' ? 'Customer / Buyer' : 'News Writer'}
+                </button>)}
+              </div>
+              {accountType === 'writer' && <p className="mt-1 text-xs text-slate-600">Writer accounts require admin approval.</p>}
+            </fieldset>
+            <div>
+              <label htmlFor="auth-name" className="mb-1.5 block text-sm font-semibold text-slate-800">Full Name</label>
+              <div className="relative"><User className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-500" />
+                <input id="auth-name" type="text" autoComplete="name" required minLength={2} maxLength={150} placeholder="Your full name" value={fullName} onChange={e => setFullName(e.target.value)} className={inputClass} />
+              </div>
+            </div>
+          </>}
+          <div>
+            <label htmlFor="auth-email" className="mb-1.5 block text-sm font-semibold text-slate-800">{mode === 'login' ? 'Email' : 'Work or Personal Email'}</label>
+            <div className="relative"><Mail className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-500" />
+              <input id="auth-email" type="email" autoComplete="email" required placeholder="engineer@company.com" value={email} onChange={e => setEmail(e.target.value)} className={inputClass} />
+            </div>
+          </div>
+          {mode === 'register' && <div>
+            <label htmlFor="auth-company" className="mb-1.5 block text-sm font-semibold text-slate-800">Company <span className="font-normal text-slate-500">(optional)</span></label>
+            <div className="relative"><Building2 className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-500" />
+              <input id="auth-company" type="text" autoComplete="organization" maxLength={150} placeholder="Company name" className={inputClass} />
+            </div>
+            <p className="mt-1 text-xs text-slate-600">Company details are not saved by the current registration form.</p>
+          </div>}
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label htmlFor="auth-password" className="text-sm font-semibold text-slate-800">Password</label>
+              {mode === 'login' && <Link to="/help" className="rounded text-xs font-semibold text-teal-800 underline-offset-4 hover:underline">Forgot password?</Link>}
+            </div>
+            <div className="relative"><LockKeyhole className="pointer-events-none absolute left-3.5 top-3.5 h-5 w-5 text-slate-500" />
+              <input id="auth-password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required
+                placeholder={mode === 'login' ? 'Enter your password' : 'Create a strong password'} value={password} onChange={e => setPassword(e.target.value)} className={inputClass + ' pr-14'} />
+              <button type="button" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100">
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </div>
+            {mode === 'register' && <div className="mt-3">
+              <div className="flex gap-1" aria-label={'Password requirements met: ' + passwordChecks.filter(c => c.ok).length + ' of 4'}>
+                {passwordChecks.map(c => <span key={c.label} className={'h-1 flex-1 rounded-full ' + (c.ok ? 'bg-teal-600' : 'bg-slate-200')} />)}
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                {passwordChecks.map(c => <span key={c.label} className={'flex items-center gap-1.5 text-xs ' + (c.ok ? 'text-teal-800' : 'text-slate-600')}>
+                  <Check className={'h-3.5 w-3.5 ' + (c.ok ? 'text-teal-700' : 'text-slate-400')} />{c.label}
+                </span>)}
+              </div>
+            </div>}
+          </div>
+          {mode === 'register' && <div>
+            <label htmlFor="auth-confirm-password" className="mb-1.5 block text-sm font-semibold text-slate-800">Confirm Password</label>
+            <input id="auth-confirm-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required placeholder="Re-enter your password"
+              value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm focus:border-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-700/[0.15]" />
+            {confirmPassword && <p className={'mt-1 text-xs ' + (passwordsMatch ? 'text-teal-800' : 'text-red-700')}>{passwordsMatch ? 'Passwords match' : 'Passwords do not match'}</p>}
+          </div>}
+          <button type="submit" disabled={submitting} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-4 text-sm font-semibold text-white transition-colors duration-200 hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:opacity-60">
+            {submitting ? <><LoaderCircle className="h-4 w-4 motion-safe:animate-spin" />{mode === 'login' ? 'Signing in…' : 'Creating account…'}</> : <>{mode === 'login' ? 'Sign In' : 'Create Account'}<ArrowRight className="h-4 w-4" /></>}
+          </button>
+        </form>
+        <p className="mt-7 flex items-start gap-2 border-t border-slate-200 pt-4 text-xs leading-relaxed text-slate-600">
+          <LockKeyhole className="h-4 w-4 shrink-0 text-teal-700" />Protected by Argon2id &amp; HttpOnly session cookies.
+        </p>
+      </div>
+    </div>
+  </section>;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useScrollReveal } from '../hooks/useScrollReveal';
 import { ArrowRight, Cog, Factory, FlaskConical, Layers, Package, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { httpClient } from '../services/httpClient';
@@ -78,6 +79,7 @@ export function CountUpMetric({ target, suffix = '+' }: { target: number; suffix
 }
 
 export function HomePage() {
+  const revealRef = useScrollReveal<HTMLElement>();
   const [featuredArticles, setFeaturedArticles] = useState<ArticleSummary[]>(
     FALLBACK_ARTICLES.slice(0, 4)
   );
@@ -123,14 +125,14 @@ export function HomePage() {
     };
   }, []);
 
-  return <main className="home-editorial bg-[#F8FAFC]">
+  return <main ref={revealRef} className="home-editorial bg-[#F8FAFC]">
     <HomeHero />
     <FeaturedArticles articles={featuredArticles} />
     <EditorialBand variant={0} />
     <section className="bg-[#F1F5F9] py-16">
       <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-10">
         <SectionHeading index="02" label="Supply Chain & Compliance" title="Rubber Industry Ecosystem" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+        <div data-stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
           {BENTO_ECOSYSTEM.map((item, index) => <Link key={item.to} to={item.to}
             className={'group flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_0_24px_rgba(234,88,12,0.10)] motion-reduce:transform-none ' + (index < 2 ? 'lg:col-span-6' : 'lg:col-span-3')}>
             <span className="mb-4 inline-flex rounded-xl border border-slate-200 bg-slate-50 p-3"><item.icon className="h-5 w-5 text-slate-700" /></span>
@@ -148,4 +150,3 @@ export function HomePage() {
     <EventTimeline events={upcomingEvents} />
   </main>;
 }
-

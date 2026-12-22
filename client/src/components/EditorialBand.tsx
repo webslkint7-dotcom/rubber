@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { StressStrainChart } from './RubberDiagrams';
 
 const bands = [
   {
@@ -40,7 +41,7 @@ export function EditorialBand({ variant }: { variant: 0 | 1 | 2 }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const imageY = useTransform(scrollYProgress, [0, 1], [-14, 14]);
 
-  const content = <div className={variant === 1
+  const content = <div data-reveal className={variant === 1
     ? 'relative z-10 max-w-xl space-y-4 text-white'
     : 'relative z-10 flex flex-col justify-center gap-4 p-8 lg:p-12 text-[#0F172A] ' + (variant === 2 ? 'lg:order-1' : '')}>
     <p className={'font-mono text-xs font-semibold uppercase tracking-wider ' + (variant === 1 ? 'text-[#FB923C]' : 'text-[#EA580C]')}>{band.eyebrow}</p>
@@ -64,7 +65,8 @@ export function EditorialBand({ variant }: { variant: 0 | 1 | 2 }) {
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-[#0B1120] via-[#0B1120]/80 to-[#0B1120]/20" />
     </div>
-    <div className="relative z-10 mx-auto max-w-screen-2xl">{content}</div>
+    <div aria-hidden="true" className="rubber-blueprint pointer-events-none absolute inset-0 opacity-20" />
+    <div className="relative z-10 mx-auto grid max-w-screen-2xl items-center gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">{content}<div className="max-w-md lg:justify-self-end"><StressStrainChart /></div></div>
   </section>;
 
   const image = <div className={'group relative min-h-[320px] overflow-hidden rounded-t-2xl bg-slate-100 lg:min-h-[400px] ' + (variant === 2 ? 'lg:order-2 lg:rounded-l-none lg:rounded-r-2xl lg:rounded-t-none' : 'lg:rounded-l-2xl lg:rounded-r-none')}>

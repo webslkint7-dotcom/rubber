@@ -17,10 +17,11 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../app/AuthProvider';
 import { httpClient } from '../../services/httpClient';
 import { FALLBACK_EVENTS, FALLBACK_NEWS, type EventNewsItem } from './communityTypes';
+import { IndustryNewsPage } from './IndustryNewsPage';
 
 interface CommunityPageProps {
   title: string;
@@ -135,13 +136,6 @@ function EventDateBadge({ date }: { date: string }) {
 
 function localDateKey(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-function formatNewsDate(date: string) {
-  const parsed = new Date(`${date.slice(0, 10)}T12:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
-  }).format(parsed);
 }
 
 function daysUntilEvent(date: string, today: string) {
@@ -314,11 +308,11 @@ function InquiryForm({
   };
 
   return (
-    <div className="bg-white border border-industrial-border rounded-xl p-6 sm:p-8 shadow-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-industrial-border">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-5">
         <div>
-          <h2 className="text-lg font-extrabold text-industrial-slate">{heading}</h2>
-          <p className="mt-1 text-xs text-slate-600">{description}</p>
+          <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{heading}</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{description}</p>
         </div>
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-center shrink-0">
           {inquiryType === 'technical_support' && <span aria-hidden="true" className="relative flex h-2 w-2">
@@ -326,7 +320,7 @@ function InquiryForm({
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
           </span>}
           <Clock className="w-3.5 h-3.5" />
-          <span>24h Engineering Response</span>
+          <span>{inquiryType === 'technical_support' ? '24h Engineering Response' : 'Request desk'}</span>
         </span>
       </div>
 
@@ -344,7 +338,7 @@ function InquiryForm({
               ><Check className="h-3.5 w-3.5" /> Template loaded</motion.span>}
             </AnimatePresence>
           </div>
-          <div className={inquiryType === 'contact' ? 'flex flex-nowrap gap-1.5 overflow-x-auto pb-1' : 'flex flex-wrap gap-1.5'}>
+          <div className="flex flex-wrap gap-2">
             {quickTopics.map((topic) => (
               <motion.button
                 key={topic}
@@ -356,7 +350,7 @@ function InquiryForm({
                   : { backgroundColor: '#f8fafc', color: '#334155', borderColor: '#cbd5e1' }}
                 transition={{ duration: reducedMotion ? 0 : 0.18 }}
                 onClick={() => loadTopic(topic)}
-                className={`shrink-0 whitespace-nowrap rounded-full border py-1 text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${inquiryType === 'contact' ? 'px-2' : 'px-2.5'}`}
+                className={`shrink-0 whitespace-nowrap rounded-full border py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${inquiryType === 'contact' ? 'px-2' : 'px-2.5'}`}
               >
                 {topic}
               </motion.button>
@@ -384,7 +378,7 @@ function InquiryForm({
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           {error && (
             <div className="p-3 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg">
               {error}
@@ -393,45 +387,51 @@ function InquiryForm({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Full Name</label>
+              <label htmlFor={inquiryType + "-name"} className="block text-sm font-semibold text-slate-700">Full Name</label>
               <input
+                id={inquiryType + "-name"}
+                autoComplete="name"
                 type="text"
                 required
                 minLength={2}
                 placeholder="e.g. Kasun Perera"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1.5 w-full h-10 px-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
+                className="mt-1.5 h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Work Email</label>
+              <label htmlFor={inquiryType + "-email"} className="block text-sm font-semibold text-slate-700">Work Email</label>
               <input
+                id={inquiryType + "-email"}
+                autoComplete="email"
                 type="email"
                 required
                 placeholder="engineer@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full h-10 px-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
+                className="mt-1.5 h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
+              <label htmlFor={inquiryType + "-organization"} className="block text-sm font-semibold text-slate-700">
                 Company / Plant / Lab (Optional)
               </label>
               <input
+                id={inquiryType + "-organization"}
+                autoComplete="organization"
                 type="text"
                 placeholder="e.g. Serendib Precision Mouldings"
                 value={organization}
                 onChange={(e) => setOrganization(e.target.value)}
-                className="mt-1.5 w-full h-10 px-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
+                className="mt-1.5 h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
               />
             </div>
             <div className="relative scroll-mt-32">
-              <label htmlFor={`${inquiryType}-subject`} className="block text-xs font-semibold text-slate-700">Subject</label>
+              <label htmlFor={`${inquiryType}-subject`} className="block text-sm font-semibold text-slate-700">Subject</label>
               <motion.input
                 id={`${inquiryType}-subject`}
                 ref={subjectRef}
@@ -442,26 +442,26 @@ function InquiryForm({
                 placeholder="Brief summary of your issue or request"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="mt-1.5 w-full h-10 px-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
+                className="mt-1.5 h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
               />
               {presetRevision > 0 && !reducedMotion && (
                 <motion.span
                   key={presetRevision}
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-10 rounded-lg border border-amber-400"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-12 rounded-xl border border-amber-400"
                   initial={{ opacity: 1, boxShadow: '0 0 0 0 rgba(251,191,36,0.45)' }}
                   animate={{ opacity: [1, 1, 0], boxShadow: ['0 0 0 0 rgba(251,191,36,0.45)', '0 0 0 5px rgba(251,191,36,0.2)', '0 0 0 8px rgba(251,191,36,0)'] }}
                   transition={{ duration: 1.2, ease: 'easeOut' }}
                 />
               )}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12">
                 <TemplateHighlight key={templateRevision} revision={templateRevision} reducedMotion={reducedMotion} />
               </div>
             </div>
           </div>
 
           <div>
-            <label htmlFor={`${inquiryType}-details`} className="block text-xs font-semibold text-slate-700">
+            <label htmlFor={`${inquiryType}-details`} className="block text-sm font-semibold text-slate-700">
               {inquiryType === 'help' ? 'How can we help?' : inquiryType === 'contact' ? CONTACT_MESSAGE_LABELS[activeTopic] ?? 'Message' : 'Technical Details / Message'}
             </label>
             <div className="relative mt-1.5">
@@ -478,7 +478,7 @@ function InquiryForm({
                 : 'Include polymer grade (e.g. NR, EPDM, NBR, FKM), hardness (Shore A), cure system, operating temperature, or test standard...'}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="block w-full p-3 text-xs bg-industrial-surface border border-industrial-border rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-industrial-steel"
+              className="block w-full resize-y rounded-xl border border-slate-300 bg-white p-3.5 text-sm leading-relaxed text-slate-900 placeholder:text-slate-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
             />
             <TemplateHighlight key={templateRevision} revision={templateRevision} reducedMotion={reducedMotion} />
             </div>
@@ -487,7 +487,7 @@ function InquiryForm({
           <button
             type="submit"
             disabled={submitting}
-            className="group relative inline-flex items-center gap-2 overflow-hidden rounded-lg bg-industrial-amber px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-amber-700 disabled:opacity-60"
+            className="group relative inline-flex items-center gap-2 overflow-hidden min-h-12 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:opacity-60"
           >
             {inquiryType === 'technical_support' && <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full motion-reduce:hidden" />}
             <Send className="relative h-3.5 w-3.5" />
@@ -496,6 +496,41 @@ function InquiryForm({
         </form>
       )}
     </div>
+  );
+}
+
+function SupportHero({ title, mode, badge, subtitle }: {
+  title: string;
+  mode: 'technical-support' | 'contact' | 'help';
+  badge: string;
+  subtitle: string;
+}) {
+  const links = [
+    { to: '/technical-support', label: 'Technical Support', icon: Wrench, mode: 'technical-support' },
+    { to: '/contact', label: 'Contact Us', icon: Mail, mode: 'contact' },
+    { to: '/help', label: 'Help Center', icon: LifeBuoy, mode: 'help' },
+  ];
+  return (
+    <section className="relative isolate overflow-hidden border-b border-slate-800 bg-[#0B1120] text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_15%,rgba(13,148,136,0.23),transparent_55%)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.045)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:linear-gradient(to_left,black,transparent_85%)]" />
+      <div className="mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-10">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-teal-300">
+          <LifeBuoy aria-hidden="true" className="h-4 w-4" /> {badge}
+        </div>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">{title}</h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">{subtitle}</p>
+        <nav aria-label="Support pages" className="mt-6 flex flex-wrap gap-2">
+          {links.map(({ to, label, icon: Icon, mode: linkMode }) => (
+            <NavLink key={to} to={to} aria-current={mode === linkMode ? 'page' : undefined}
+              className={'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ' +
+                (mode === linkMode ? 'border-teal-400/50 bg-teal-400/15 text-teal-100' : 'border-white/20 bg-white/5 text-slate-200 hover:border-white/40 hover:bg-white/10')}>
+              <Icon aria-hidden="true" className="h-4 w-4" /> {label}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
+    </section>
   );
 }
 
@@ -552,8 +587,10 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
   }, [mode]);
 
   return (
-    <div className="w-full space-y-10 pb-12">
-      {/* Full-Width Visual Hero Banner */}
+    <div className="w-full space-y-8 pb-12">
+      {mode === 'news' ? null : mode === 'technical-support' || mode === 'contact' || mode === 'help' ? (
+        <SupportHero title={title} mode={mode} badge={hero.badge} subtitle={hero.subtitle} />
+      ) : (
       <section className="relative bg-industrial-slate text-white border-b border-slate-800 overflow-hidden">
         <img
           src={hero.image}
@@ -565,7 +602,7 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
           className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-slate-950/65"
         />
 
-        <div className={`relative w-full px-4 sm:px-6 lg:px-10 ${mode === 'contact' ? 'py-3 sm:py-5' : mode === 'conferences' ? 'py-4 sm:py-6' : 'py-10 sm:py-14'}`}>
+        <div className={`relative w-full px-4 sm:px-6 lg:px-10 ${mode === 'conferences' ? 'py-4 sm:py-6' : 'py-10 sm:py-14'}`}>
           <div className="max-w-3xl space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-400 border border-amber-400/30">
               <LifeBuoy className="w-3.5 h-3.5" />
@@ -583,19 +620,20 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
         </div>
       </section>
 
-      <section className="w-full px-4 sm:px-6 lg:px-10">
-        {(mode === 'conferences' || mode === 'news') && (
+      )}
+
+      <section className={mode === 'news' ? 'w-full' : mode === 'technical-support' || mode === 'contact' || mode === 'help'
+        ? 'mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10'
+        : 'w-full px-4 sm:px-6 lg:px-10'}>
+        {mode === 'news' && <IndustryNewsPage items={items} loading={loading} fallbackImage={hero.image}
+          canWrite={!!user && (user.role === 'admin' || (user.role === 'editor' && user.approvalStatus !== 'pending' && user.approvalStatus !== 'rejected'))} />}
+        {mode === 'conferences' && (
           <>
             {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[1, 2, 3].map((n) => (
-                  <div
-                    key={n}
-                    className="h-64 bg-white border border-industrial-border rounded-lg animate-pulse"
-                  />
-                ))}
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {[1, 2, 3].map((n) => <div key={n} className="h-64 animate-pulse rounded-lg border border-industrial-border bg-white" />)}
               </div>
-            ) : mode === 'conferences' ? (
+            ) : (
               (() => {
                 const upcoming = items.filter((ev) => ev.event_date.slice(0, 10) >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
                 const past = items.filter((ev) => ev.event_date.slice(0, 10) < today);
@@ -694,66 +732,6 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                   </div>
                 );
               })()
-            ) : (
-              <div className="space-y-6">
-                {user && (user.role === 'admin' || (user.role === 'editor' && user.approvalStatus !== 'pending')) && (
-                  <div className="flex justify-end">
-                    <Link
-                      to="/account"
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-industrial-amber text-white rounded-lg hover:bg-amber-700"
-                    >
-                      <span>Write &amp; Upload News</span>
-                    </Link>
-                  </div>
-                )}
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-                  {items.map((item, index) => (
-                    <motion.div key={item.id} layout initial={reducedMotion ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} whileHover="hover" variants={{ hover: { y: reducedMotion ? 0 : -4, transition: { duration: 0.2, delay: 0 } } }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.3, delay: reducedMotion ? 0 : index * 0.05 }} className={index === 0 ? 'md:col-span-2 xl:col-span-4' : ''}>
-                    <Link
-                      to={`/news/${item.id}`}
-                      className={`group flex h-full flex-col justify-between overflow-hidden rounded-lg border border-industrial-border bg-white shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-amber-500/40 hover:shadow-md focus-visible:border-amber-500/40 ${index === 0 ? 'md:grid md:grid-cols-2' : ''}`}
-                    >
-                      {(item.image_url || index === 0) && (
-                        <img
-                          src={item.image_url || hero.image}
-                          alt={item.title}
-                          loading="lazy"
-                          className={`w-full object-cover border-industrial-border transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none ${index === 0 ? 'h-48 md:h-full md:min-h-56' : 'h-44 border-b'}`}
-                        />
-                      )}
-                      <div className="p-5 flex-1 flex flex-col justify-between">
-                        <div>
-                            {index === 0 && <span className="mb-3 inline-flex rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-bold tracking-wider text-amber-700">LATEST BRIEFING</span>}
-                            <div className="flex flex-wrap items-center gap-2 text-xs">
-                              <time dateTime={item.event_date.slice(0, 10)} className="shrink-0 font-semibold text-industrial-steel tabular-nums">
-                                {formatNewsDate(item.event_date)}
-                              </time>
-                              <span aria-hidden="true" className="text-slate-400">•</span>
-                              <span className="inline-flex min-w-0 items-center gap-1.5 text-slate-500">
-                                <Newspaper className="h-3.5 w-3.5 shrink-0" />
-                              {item.location_or_source}
-                            </span>
-                          </div>
-
-                          <h2 className={`mt-2.5 font-bold text-industrial-slate transition-colors group-hover:text-industrial-steel ${index === 0 ? 'text-xl lg:text-2xl' : 'text-base'}`}>
-                            {item.title}
-                          </h2>
-                          <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
-                            {item.summary}
-                          </p>
-                        </div>
-
-                        <div className="mt-4 pt-3 border-t border-industrial-border">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-industrial-amber">
-                            Read Full Article <motion.span aria-hidden="true" variants={{ hover: { x: reducedMotion ? 0 : 4, transition: { duration: 0.2, delay: 0 } } }} className="inline-block">→</motion.span>
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
             )}
           </>
         )}
@@ -773,7 +751,7 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                     : { borderColor: '#cbd5e1', opacity: selectedPreset ? 0.72 : 1, boxShadow: '0 0 0 0 rgba(251,191,36,0)' }}
                   whileHover={{ opacity: 1 }}
                   transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeOut' }}
-                  className="group flex flex-col overflow-hidden rounded-xl border bg-white text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+                  className="group flex flex-col overflow-hidden rounded-2xl border bg-white text-left transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 motion-reduce:transform-none"
                 >
                   <div className="relative h-40 w-full overflow-hidden border-b border-industrial-border">
                     <img
@@ -795,11 +773,11 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                       </motion.span>
                     </AnimatePresence>
                   </div>
-                  <div className="p-4 flex-1">
-                    <h2 className="text-sm font-bold text-industrial-slate group-hover:text-industrial-amber transition-colors">
+                  <div className="flex-1 p-5">
+                    <h2 className="text-base font-semibold text-slate-900 transition-colors group-hover:text-teal-700">
                       {spec.title}
                     </h2>
-                    <p className="mt-1 text-xs text-slate-600 leading-relaxed">{spec.desc}</p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{spec.desc}</p>
                   </div>
                 </motion.button>
               ))}
@@ -808,7 +786,7 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
             {/* Split Form + Diagnostic Checklist */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-4 space-y-4">
-                <div className="bg-white border border-industrial-border rounded-xl p-6 space-y-4">
+                <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center">
                       <Wrench className="w-4 h-4 text-industrial-amber" />
@@ -908,14 +886,14 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                     ? { borderColor: '#f59e0b', boxShadow: '0 0 0 3px rgba(251,191,36,0.2)' }
                     : { borderColor: '#cbd5e1', boxShadow: '0 0 0 0 rgba(251,191,36,0)' }}
                   transition={{ duration: reducedMotion ? 0 : 0.25 }}
-                  className="flex w-full items-start gap-3.5 rounded-xl border bg-white p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  className="flex w-full items-start gap-3.5 rounded-2xl border bg-white p-5 text-left transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 motion-reduce:transform-none"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-industrial-surface border border-industrial-border flex items-center justify-center shrink-0">
-                    <ch.icon className="w-4 h-4 text-industrial-steel" />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-teal-100 bg-teal-50">
+                    <ch.icon className="h-5 w-5 text-teal-700" />
                   </div>
                   <span>
-                    <span className="block text-sm font-bold text-industrial-slate">{ch.title}</span>
-                    <span className="mt-1 block text-xs leading-relaxed text-slate-600">{ch.desc}</span>
+                    <span className="block text-base font-semibold text-slate-900">{ch.title}</span>
+                    <span className="mt-1.5 block text-sm leading-relaxed text-slate-600">{ch.desc}</span>
                   </span>
                 </motion.button>
               ))}
@@ -943,8 +921,8 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
         {mode === 'help' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-3">
-              <h2 className="text-base font-extrabold text-industrial-slate flex items-center gap-2 mb-2">
-                <HelpCircle className="w-5 h-5 text-industrial-amber" />
+              <h2 className="mb-3 flex items-center gap-2 text-xl font-bold tracking-tight text-slate-900">
+                <HelpCircle className="h-5 w-5 text-teal-700" />
                 <span>Frequently Asked Questions</span>
               </h2>
               <div className="flex flex-wrap gap-1.5 pb-2" aria-label="FAQ categories">
@@ -966,12 +944,12 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                   viewport={{ once: true }}
                   animate={{ boxShadow: openFaq === index ? '0 3px 12px rgba(15,23,42,0.08)' : '0 0 0 rgba(15,23,42,0)', borderLeftColor: openFaq === index ? '#f59e0b' : '#e2e8f0' }}
                   transition={{ duration: reducedMotion ? 0 : 0.2 }}
-                  className="overflow-hidden rounded-xl border border-l-[3px] border-industrial-border bg-white"
+                  className="overflow-hidden rounded-xl border border-l-[3px] border-slate-200 bg-white"
                 >
                   <h3>
                     <button type="button" aria-expanded={openFaq === index} aria-controls={`faq-answer-${index}`}
                       onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                      className="flex w-full items-center justify-between gap-3 p-5 text-left text-xs font-bold text-industrial-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:text-sm">
+                      className="flex w-full items-center justify-between gap-3 p-5 text-left text-sm font-semibold text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 sm:text-sm">
                       {faq.q}
                       <motion.span animate={{ rotate: openFaq === index ? 180 : 0 }} transition={{ duration: reducedMotion ? 0 : 0.2 }}>
                         <ChevronDown aria-hidden="true" className="h-4 w-4 text-slate-500" />
@@ -982,7 +960,7 @@ export function CommunityPage({ title, mode }: CommunityPageProps) {
                     {openFaq === index && <motion.div id={`faq-answer-${index}`}
                       initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: reducedMotion ? 0 : 0.25, ease: 'easeInOut' }} className="overflow-hidden">
-                      <p className="px-5 pb-5 text-xs leading-relaxed text-slate-600">{faq.a}</p>
+                      <p className="px-5 pb-5 text-sm leading-relaxed text-slate-600">{faq.a}</p>
                     </motion.div>}
                   </AnimatePresence>
                 </motion.div>

@@ -108,3 +108,48 @@ body {
     animation: none;
   }
 }
+
+/* Hover feedback stays independent of scroll reveals. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-editorial [data-card-motion] {
+    transition: transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+  }
+  .home-editorial [data-card-motion]:hover {
+    transform: translateY(-4px);
+    border-color: #fdba74;
+    box-shadow: 0 8px 22px rgb(15 23 42 / 0.09);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-editorial [data-card-motion] { transition: none; }
+}
+
+.rubber-blueprint {
+  background-image: linear-gradient(rgb(148 163 184 / .22) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / .22) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(to right, transparent, black);
+}
+
+.rubber-molecule {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rubber-molecule { animation: rotateMolecule 32s linear infinite; }
+}
+@keyframes rotateMolecule {
+  to { transform: rotate(360deg); }
+}
+
+
+.cart-dialog::backdrop {
+  background: rgb(2 6 23 / 0.4);
+  backdrop-filter: blur(4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cart-dialog[open]::backdrop { animation: cartBackdropIn 200ms ease-out; }
+}
+@keyframes cartBackdropIn { from { opacity: 0; } to { opacity: 1; } }

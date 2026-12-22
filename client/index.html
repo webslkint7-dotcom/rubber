@@ -13,8 +13,53 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <style>
+      #rubberneu-loader {
+        position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+        background: radial-gradient(ellipse at 48% 42%, #ffffff 12%, #f1f7f6 58%, #e8eff3 100%);
+        color: #0f172a; opacity: 1; transition: opacity .28s ease;
+      }
+      #rubberneu-loader::before {
+        content: ''; position: absolute; inset: 0; pointer-events: none;
+        background-image: linear-gradient(#94a3b81a 1px, transparent 1px), linear-gradient(90deg, #94a3b81a 1px, transparent 1px);
+        background-size: 36px 36px; mask-image: radial-gradient(ellipse at center, #000 15%, transparent 75%);
+      }
+      #rubberneu-loader.is-ready { opacity: 0; pointer-events: none; }
+      #rubberneu-loader .loader-inner { position: relative; display: grid; justify-items: center; gap: 12px; width: min(380px, 88vw); }
+      #rubberneu-loader .loader-emblem { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 1; }
+      #rubberneu-loader .loader-orbit { position: absolute; inset: 0; width: 100%; height: 100%; color: #0f766e; opacity: .42; animation: orbit-drift 8s ease-in-out infinite alternate; }
+      #rubberneu-loader img { position: relative; width: min(260px, 68vw); height: auto; object-fit: contain; }
+      #rubberneu-loader .loader-label { color: #475569; font: 600 10px/1.4 system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+      #rubberneu-loader .loader-track { width: 150px; height: 3px; border-radius: 10px; overflow: hidden; background: #cbd5e1; }
+      #rubberneu-loader .loader-track::after {
+        content: ''; display: block; width: 42%; height: 100%; border-radius: inherit;
+        background: linear-gradient(90deg, #0d9488, #ea580c); animation: loader-progress 1.2s ease-in-out infinite;
+      }
+      @keyframes loader-progress { from { transform: translateX(-110%); } to { transform: translateX(245%); } }
+      @keyframes orbit-drift { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        #rubberneu-loader, #rubberneu-loader .loader-orbit, #rubberneu-loader .loader-track::after { animation: none; transition: none; }
+      }
+    </style>
+    <noscript><style>#rubberneu-loader { display: none; }</style></noscript>
   </head>
   <body class="bg-industrial-surface text-industrial-slate antialiased">
+    <div id="rubberneu-loader" role="status" aria-label="Loading RubberNeu">
+      <div class="loader-inner">
+        <div class="loader-emblem">
+          <svg class="loader-orbit" viewBox="0 0 380 190" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M34 91 C66 25 211 8 323 46" />
+            <path d="M53 145 C153 187 308 164 346 101" stroke-dasharray="4 7" />
+            <circle cx="34" cy="91" r="3" fill="currentColor" stroke="none" />
+            <circle cx="323" cy="46" r="3" fill="#ea580c" stroke="none" />
+            <circle cx="346" cy="101" r="2.5" fill="currentColor" stroke="none" />
+          </svg>
+          <img src="/assets/images/rubberneu-logo-transparent.png" alt="" />
+        </div>
+        <span class="loader-label">Loading RubberNeu</span>
+        <div class="loader-track" aria-hidden="true"></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

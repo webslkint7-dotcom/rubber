@@ -63,7 +63,7 @@ export function BookDetailPage() {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)]">
           <div className="space-y-3 lg:sticky lg:top-24">
             <button type="button" onClick={() => lightbox.current?.showModal()} aria-label="Expand book cover" className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-6">
-              {book.cover_url ? <img src={book.cover_url} alt={book.title + ' cover'} className="h-full w-full object-contain drop-shadow-lg transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" /> : <BookOpen className="h-16 w-16 text-slate-400" />}
+              {book.cover_url ? <motion.img initial={reducedMotion ? false : { opacity: 0.8, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reducedMotion ? 0 : 0.3 }} src={book.cover_url} alt={book.title + ' cover'} className="h-full w-full object-contain drop-shadow-lg transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" /> : <BookOpen className="h-16 w-16 text-slate-400" />}
               <Expand className="absolute right-3 top-3 h-4 w-4 text-slate-500" />
             </button>
             <div className="flex items-center gap-2">
