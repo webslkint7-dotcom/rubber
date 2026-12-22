@@ -6,7 +6,7 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
       <img
         src="/assets/images/rubberneu-logo-transparent.png"
         alt="RubberNeu — Everything About Rubber"
-        className={'block h-auto object-contain transition-[width] duration-300 motion-reduce:transition-none ' + (compact ? 'w-[112px] sm:w-[150px]' : 'w-[142px] sm:w-[185px] lg:w-[210px]')}
+        className={'block h-auto object-contain transition-[width] duration-300 motion-reduce:transition-none ' + (compact ? 'w-[100px] sm:w-[150px]' : 'w-[96px] min-[360px]:w-[120px] sm:w-[170px] lg:w-[210px]')}
       />
     </Link>
   );

@@ -142,27 +142,27 @@ export function Navbar() {
 
   return <header ref={header} className="sticky top-0 z-[100]">
     <div className="border-b border-slate-200 bg-white">
-      <div className={'mx-auto flex max-w-screen-2xl items-center justify-between gap-3 px-4 transition-[height] duration-300 motion-reduce:transition-none sm:px-6 lg:px-10 ' + (compact ? 'h-16 sm:h-20' : 'h-20 sm:h-24')}>
+      <div className={'mx-auto flex max-w-screen-2xl items-center justify-between gap-2 px-3 transition-[height] duration-300 motion-reduce:transition-none sm:px-6 lg:px-10 ' + (compact ? 'h-16 sm:h-20' : 'h-20 sm:h-24')}>
         <BrandLogo compact={compact} />
-        <button type="button" onClick={openSearch} className="hidden h-10 w-full max-w-md items-center gap-3 rounded-full border border-slate-300/80 bg-[#F1F5F9] px-4 text-left text-sm text-slate-500 transition-colors hover:border-slate-400 md:flex">
+        <button type="button" onClick={openSearch} className="hidden h-10 min-w-0 flex-1 max-w-md items-center gap-3 rounded-full border border-slate-300/80 bg-[#F1F5F9] px-4 text-left text-sm text-slate-500 transition-colors hover:border-slate-400 lg:flex">
           <Search className="h-4 w-4 shrink-0" /><span className="flex-1 truncate">Search articles, books, ISBN, standards...</span>
           <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-500">⌘K</kbd>
         </button>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-3 lg:gap-4">
-          <button type="button" onClick={openSearch} aria-label="Search" className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 md:hidden"><Search className="h-5 w-5" /></button>
-          <Link to={user ? '/account' : '/login'} className="flex items-center gap-1.5 rounded-lg p-2 text-sm font-medium text-slate-700 hover:bg-slate-100" aria-label="Account">
+        <div className="flex shrink-0 items-center gap-0 sm:gap-2 lg:gap-4">
+          <button type="button" onClick={openSearch} aria-label="Search" className="rounded-lg p-1.5 sm:p-2 text-slate-700 hover:bg-slate-100 lg:hidden"><Search className="h-5 w-5" /></button>
+          <Link to={user ? '/account' : '/login'} className="flex items-center gap-1.5 rounded-lg p-1.5 sm:p-2 text-sm font-medium text-slate-700 hover:bg-slate-100" aria-label="Account">
             <User className="h-5 w-5" /><span className="hidden xl:inline">{user ? user.fullName.split(' ')[0] : 'Account'}</span>
           </Link>
           <Link to="/bookstore?view=wishlist" aria-label={'Wishlist, ' + wishlistCount + ' items'} className="flex items-center gap-1 rounded-lg p-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
-            <Heart className="h-5 w-5" /><span className="hidden xl:inline">Wishlist</span><span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-xs tabular-nums">{wishlistCount}</span>
+            <Heart className="h-5 w-5" /><span className="hidden xl:inline">Wishlist</span><span className="hidden rounded-full bg-slate-100 px-1.5 py-0.5 text-xs tabular-nums sm:inline">{wishlistCount}</span>
           </Link>
           <button type="button" onClick={() => { closeMenu(); setDrawerOpen(true); }} aria-label="Open Shopping Cart"
-            className="flex items-center gap-2 rounded-full bg-[#0F172A] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-700">
+            className="flex items-center gap-1.5 rounded-full bg-[#0F172A] px-2 py-2 sm:gap-2 sm:px-3 text-xs font-semibold text-white transition-colors hover:bg-slate-700">
             <ShoppingCart className="h-4 w-4 text-[#FB923C]" /><span className="tabular-nums">{itemCount}</span>
-            <span className="hidden border-l border-slate-600 pl-2 tabular-nums sm:inline">{formatLkr(subtotalLkr)}</span>
+            <span className="hidden border-l border-slate-600 pl-2 tabular-nums lg:inline">{formatLkr(subtotalLkr)}</span>
           </button>
           <button type="button" onClick={() => { closeMenu(); setMobileOpen(true); }} aria-label="Open navigation menu" aria-expanded={mobileOpen}
-            className="rounded-lg p-2 text-slate-800 hover:bg-slate-100 lg:hidden"><Menu className="h-5 w-5" /></button>
+            className="rounded-lg p-1.5 text-slate-800 hover:bg-slate-100 sm:p-2 lg:hidden"><Menu className="h-5 w-5" /></button>
         </div>
       </div>
     </div>

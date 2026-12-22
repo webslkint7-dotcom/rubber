@@ -36,17 +36,16 @@ export function HomeHero() {
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const backgroundY = useTransform(scrollYProgress, [0, 1], [0, 32]);
   const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const reduced = useReducedMotion();
-  const playing = !hovered && !focused && !reduced;
+  const playing = !focused && !reduced;
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => setIndex((n) => (n + 1) % slides.length), 7000);
     return () => clearTimeout(timer);
   }, [index, playing]);
   const slide = slides[index];
-  return <section ref={heroRef} aria-label="RubberNeu showcase" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+  return <section ref={heroRef} aria-label="RubberNeu showcase"
     onFocusCapture={() => setFocused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
     className="relative overflow-hidden border-b border-slate-800 bg-[#0B1120] text-white">
     <AnimatePresence initial={false}>
@@ -58,7 +57,7 @@ export function HomeHero() {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_40%,rgba(234,88,12,0.14),transparent_55%)]" />
     <div aria-hidden="true" className="rubber-blueprint pointer-events-none absolute inset-0 opacity-25" />
     <MolecularDiagram className="pointer-events-none absolute right-4 top-0 h-28 w-36 text-orange-300 opacity-20 sm:right-12" />
-    <div className="relative mx-auto grid max-w-screen-2xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[1.4fr_1fr] lg:px-10">
+    <div className="relative mx-auto grid max-w-screen-2xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-16 lg:min-h-[calc(100svh-144px)] lg:grid-cols-[1.4fr_1fr] lg:px-10">
       <div>
         <p className="mb-4 inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-slate-100">RubberNeu — Everything About Rubber</p>
         <AnimatePresence mode="wait">
