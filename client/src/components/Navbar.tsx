@@ -186,7 +186,7 @@ export function Navbar() {
             </AnimatePresence>
           </div>
         </div>)}
-        <Link to="/bookstore" onMouseEnter={closeMenu} className={'relative flex items-center gap-2 px-4 py-3.5 text-sm font-semibold text-[#FB923C] ' + (location.pathname.startsWith('/bookstore') ? 'after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-orange-500' : '')}>
+        <Link to="/bookstore" onMouseEnter={closeMenu} className={'relative flex items-center gap-2 px-4 py-3.5 text-sm font-semibold text-slate-100 transition-colors hover:text-[#FB923C] ' + (location.pathname.startsWith('/bookstore') ? 'after:absolute after:inset-x-4 after:bottom-0 after:h-0.5 after:bg-orange-500' : '')}>
           Book Store
         </Link>
         {headerGroups.slice(2).map(group => <div key={group.label} className="relative" onMouseEnter={() => openMenu(group.label)} onMouseLeave={delayClose}>
@@ -222,7 +222,7 @@ export function Navbar() {
             {column.links.map(item => <MenuLink key={item.to} item={item} onNavigate={() => setMobileOpen(false)} />)}
           </div>)}
         </details>)}
-        <Link to="/bookstore" onClick={() => setMobileOpen(false)} className="block rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 font-semibold text-orange-800">Book Store</Link>
+        <Link to="/bookstore" onClick={() => setMobileOpen(false)} className="block rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-900 transition-colors hover:bg-slate-50">Book Store</Link>
         {headerGroups.slice(2).map(group => <details key={group.label} className="rounded-xl border border-slate-200">
           <summary className="cursor-pointer px-4 py-3 font-semibold text-slate-900">{group.label}</summary>
           <div className="px-2 pb-2">{group.columns[0].links.map(item => <MenuLink key={item.to} item={item} onNavigate={() => setMobileOpen(false)} />)}</div>

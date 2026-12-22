@@ -16,36 +16,42 @@ const BENTO_ECOSYSTEM = [
     desc: 'Natural & synthetic elastomers, carbon black, silicas, accelerators & curatives.',
     to: '/raw-materials',
     icon: Layers,
+    image: "/assets/images/Natural_rubber_sheets_on_table_9e328c4b.webp",
   },
   {
     title: 'Processing & Testing Machinery',
     desc: 'Banbury mixers, injection presses, MDR rheometers, tensile & ozone chambers.',
     to: '/equipment',
     icon: Cog,
+    image: "/assets/images/Heavy_rubber_mixer_in_factory_bd95af8a.webp",
   },
   {
     title: 'Manufacturers',
     desc: 'Compression, transfer, injection moulding, extrusion, and rubber-to-metal bonding.',
     to: '/manufacturers',
     icon: Factory,
+    image: "/assets/images/Rubber_injection_molding_in_action_5fa2aa98.webp",
   },
   {
     title: 'Rubber Products',
     desc: 'Industrial hoses, O-rings, gaskets, profiles, diaphragms, mounts & coated fabrics.',
     to: '/products',
     icon: Package,
+    image: "/assets/images/Industrial_rubber_hoses_displayed_7663b244.webp",
   },
   {
     title: 'Testing Laboratories',
     desc: 'ISO/IEC 17025 accredited physical, chemical, DMA & failure analysis labs.',
     to: '/laboratories',
     icon: FlaskConical,
+    image: "/assets/images/Modern_rubber_testing_laboratory…_9c6541c0.webp",
   },
   {
     title: 'International Standards',
     desc: 'Searchable BS ISO, ASTM, MIL, DTD, AMS, and Fire & Rail specification index.',
     to: '/standards',
     icon: ShieldCheck,
+    image: "/assets/images/Academic_handbook_on_studio_surface_7724bd67.webp",
   },
 ];
 
@@ -129,16 +135,41 @@ export function HomePage() {
     <HomeHero />
     <FeaturedArticles articles={featuredArticles} />
     <EditorialBand variant={0} />
-    <section className="bg-[#F1F5F9] py-16">
-      <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-10">
+    <section className="relative overflow-hidden border-y border-slate-200 bg-[#F1F5F9] py-16 sm:py-20">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50 bg-[linear-gradient(rgba(100,116,139,0.10)_1px,transparent_1px),linear-gradient(90deg,rgba(100,116,139,0.10)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" />
+      <div className="relative mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-10">
         <SectionHeading index="02" label="Supply Chain & Compliance" title="Rubber Industry Ecosystem" />
-        <div data-stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+        <p className="-mt-2 mb-6 max-w-2xl text-sm leading-relaxed text-slate-600 sm:mb-8 sm:text-base">
+          Explore the materials, equipment, expertise and standards behind the rubber industry.
+        </p>
+        <div data-stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {BENTO_ECOSYSTEM.map((item, index) => <Link key={item.to} to={item.to}
-            className={'group flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-[0_0_24px_rgba(234,88,12,0.10)] motion-reduce:transform-none ' + (index < 2 ? 'lg:col-span-6' : 'lg:col-span-3')}>
-            <span className="mb-4 inline-flex rounded-xl border border-slate-200 bg-slate-50 p-3"><item.icon className="h-5 w-5 text-slate-700" /></span>
-            <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{item.desc}</p>
-            <ArrowRight className="mt-4 h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-1 motion-reduce:transform-none" />
+            className={'group relative isolate flex overflow-hidden rounded-2xl border border-slate-700/20 bg-slate-900 text-white shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-orange-400 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 motion-reduce:transform-none ' +
+              (index < 2 ? 'min-h-[280px] sm:min-h-[320px] xl:col-span-2' : 'min-h-[240px] sm:min-h-[250px]')}>
+            <img src={item.image} alt="" loading="lazy"
+              className="absolute inset-0 z-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transform-none" />
+            <div aria-hidden="true" className="absolute inset-0 z-[1] bg-gradient-to-t from-[#0B1120]/95 via-[#0B1120]/55 to-[#0B1120]/15" />
+            <div className="relative z-10 flex w-full flex-col justify-between p-5 sm:p-6">
+              <div className="flex items-start justify-between">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-slate-950/35 text-white backdrop-blur-md">
+                  <item.icon aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <span className="rounded-full border border-white/25 bg-slate-950/35 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider text-white backdrop-blur-md">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+              </div>
+              <div className="mt-6 flex items-end justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className={'font-bold leading-tight tracking-tight text-white ' + (index < 2 ? 'text-2xl sm:text-3xl' : 'text-xl')}>
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-100">{item.desc}</p>
+                </div>
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-orange-300 backdrop-blur-sm transition-colors group-hover:border-orange-400 group-hover:bg-orange-500 group-hover:text-white">
+                  <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" />
+                </span>
+              </div>
+            </div>
           </Link>)}
         </div>
       </div>

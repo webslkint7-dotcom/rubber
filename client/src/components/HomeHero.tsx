@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useTransform, animate } from 'framer-motion';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { FALLBACK_BOOKS } from '../modules/bookstore/bookstoreTypes';
 import { MolecularDiagram } from './RubberDiagrams';
@@ -85,13 +85,10 @@ export function HomeHero() {
         </div>
       </div>
     </div>
-    <div className="relative mx-auto flex max-w-screen-2xl items-center gap-3 px-4 pb-4 sm:px-6 lg:px-10">
-      <button type="button" aria-label="Previous slide" onClick={() => setIndex((index + slides.length - 1) % slides.length)} className="rounded-lg border border-white/30 bg-white/[0.15] p-2 text-white hover:bg-white/25"><ChevronLeft className="h-4 w-4" /></button>
-      <button type="button" aria-label="Next slide" onClick={() => setIndex((index + 1) % slides.length)} className="rounded-lg border border-white/30 bg-white/[0.15] p-2 text-white hover:bg-white/25"><ChevronRight className="h-4 w-4" /></button>
-      {slides.map((item, n) => <button key={item.to} type="button" aria-label={'Show slide ' + (n + 1)} aria-current={n === index ? 'true' : undefined} onClick={() => setIndex(n)} className={'h-2 rounded-full transition-[width,background-color] ' + (n === index ? 'w-6 bg-[#EA580C]' : 'w-2 bg-white/40 hover:bg-white/60')} />)}
-    </div>
-    <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
-      {playing && <motion.div key={index} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 7, ease: 'linear' }} className="h-full origin-left bg-[#EA580C]" />}
+    <div aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-1 bg-white/15">
+      {playing && <motion.div key={index} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }}
+        transition={{ duration: 7, ease: 'linear' }}
+        className="h-full origin-left bg-[#EA580C]" />}
     </div>
   </section>;
 }
